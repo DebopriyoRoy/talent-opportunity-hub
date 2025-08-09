@@ -8,11 +8,12 @@ Welcome to the Talent Opportunity Hub development team! This document provides i
 2.  [Project Overview](#project-overview)
 3.  [Development Environment Setup](#development-environment-setup)
 4.  [Coding Style Guide](#coding-style-guide)
-5.  [Workflow](#workflow)
-6.  [Testing](#testing)
-7.  [Deployment](#deployment)
-8.  [Useful Resources](#useful-resources)
-9.  [Contact](#contact)
+5.  [Code Quality & Linting](#code-quality--linting)
+6.  [Workflow](#workflow)
+7.  [Testing](#testing)
+8.  [Deployment](#deployment)
+9.  [Useful Resources](#useful-resources)
+10. [Contact](#contact)
 
 ---
 
@@ -37,6 +38,34 @@ The Talent Opportunity Hub is a Django application designed to connect students 
     *   Search and Filtering of Opportunities
     *   Application Tracking
     *   User Profiles
+*   **Structure:**
+
+The project follows a separation of concerns with the following organization:
+
+```
+├── config/              # Django configuration
+│   ├── settings.py      # Django settings
+│   ├── urls.py          # Root URL configuration
+│   ├── wsgi.py          # WSGI application
+│   └── asgi.py          # ASGI application
+├── core/                # Business logic & models
+│   ├── models.py        # Database models
+│   ├── matching.py      # AI matching algorithms
+│   ├── admin.py         # Django admin configuration
+│   └── management/      # Custom Django commands
+├── api/                 # REST API endpoints
+│   ├── views.py         # API views
+│   ├── urls.py          # API URL patterns
+│   └── apps.py          # API app configuration
+├── web/                 # Web interface
+│   ├── views.py         # Web views
+│   ├── urls.py          # Web URL patterns
+│   ├── templates/       # HTML templates
+│   └── static/          # CSS, JavaScript, images
+├── media/               # User uploaded files
+└── doc/                 # Documentation
+```
+
 
 ### 3. Development Environment Setup
 
@@ -111,7 +140,76 @@ We follow the [PEP 8](https://peps.python.org/pep-08/) style guide for Python co
 *   **htmx:** Leverage htmx for dynamic content updates.  Keep htmx attributes concise and readable.  Focus on enhancing user experience without overcomplicating the frontend.
 *   **Commit Messages:** Use clear and concise commit messages.  Follow the format: `feat: Add new feature` or `fix: Resolve bug`.  See [https://www.conventionalcommits.org/en/v1.0.0/](https://www.conventionalcommits.org/en/v1.0.0/) for more details.
 
-### 5. Workflow
+### 5. Code Quality & Linting
+
+This project uses **Ruff** for code linting and formatting. All code should pass ruff checks before committing.
+
+#### Running Ruff
+```bash
+# Check for linting issues
+uv run ruff check
+
+# Auto-fix issues (when safe)
+uv run ruff check --fix
+
+# Format code
+uv run ruff format
+```
+
+#### Suppressing Ruff Warnings with `# noqa`
+
+Sometimes legitimate code patterns trigger ruff warnings that should be ignored. Use `# noqa` comments to suppress specific warnings:
+
+##### When to Use `# noqa`
+- **Intentional code patterns** that ruff flags as problematic
+- **Django-specific patterns** that don't follow general Python conventions
+- **Utility scripts** with different coding standards
+- **Third-party compatibility** requirements
+
+##### Syntax
+```python
+# Suppress specific error codes
+problematic_line()  # noqa: E722
+
+# Suppress multiple error codes
+another_line()  # noqa: F401, E722
+
+# Suppress all warnings on a line (use sparingly)
+complex_line()  # noqa
+```
+
+##### Current Project Suppressions
+The project currently uses these intentional suppressions:
+
+1. **`# noqa: B018`** - Profile existence checks in `web/views.py`
+   ```python
+   request.user.student_profile  # Check if profile exists  # noqa: B018
+   ```
+
+2. **`# noqa: DJ001`** - Nullable CharField for verification codes in `core/models.py`
+   ```python
+   verification_code = models.CharField(max_length=6, blank=True, null=True)  # noqa: DJ001
+   ```
+
+3. **`# noqa: F401`** - Conditional imports in `pantone_rgb_converter.py`
+   ```python
+   from colorama import Back, Fore, Style, init  # noqa: F401
+   ```
+
+4. **`# noqa: E722`** - Bare except for font fallback in `pantone_rgb_converter.py`
+   ```python
+   except:  # noqa: E722
+   ```
+
+##### Best Practices for `# noqa`
+- ✅ **Always include the specific error code** (e.g., `# noqa: F401`)
+- ✅ **Add a comment explaining why** the suppression is needed
+- ✅ **Use sparingly** - fix the underlying issue when possible
+- ✅ **Review regularly** - remove suppressions when no longer needed
+- ❌ **Don't use `# noqa` without error codes** (suppresses all warnings)
+- ❌ **Don't suppress warnings** just to avoid fixing code
+
+### 6. Workflow
 
 1.  **Create a Branch:**  For each new feature or bug fix, create a new branch from `main`.  Use a descriptive branch name (e.g., `feat/add-search-functionality`, `fix/broken-login`).
 2.  **Write Code and Tests:** Implement the changes and write corresponding unit/integration tests.
@@ -121,24 +219,24 @@ We follow the [PEP 8](https://peps.python.org/pep-08/) style guide for Python co
 6.  **Code Review:**  Your pull request will be reviewed by other developers.  Address any feedback.
 7.  **Merge:**  Once approved, your pull request will be merged into `main`.
 
-### 6. Testing
+### 7. Testing
 
 *   **Unit Tests:**  Use Django's testing framework to write unit tests for individual components.
 *   **Integration Tests:**  Write integration tests to verify the interaction between different parts of the application.
 *   **Test Coverage:**  Aim for at least 80% test coverage.
 *   **Running Tests:** `python manage.py test`
 
-### 7. Deployment
+### 8. Deployment
 
 *(This section will be populated as the deployment process is finalized)*
 
-### 8. Useful Resources
+### 9. Useful Resources
 
 *   **Django Documentation:** [https://docs.djangoproject.com/](https://docs.djangoproject.com/)
 *   **Bootstrap Documentation:** [https://getbootstrap.com/](https://getbootstrap.com/)
 *   **htmx Documentation:** [https://htmx.org/](https://htmx.org/)
 *   **PostgreSQL Documentation:** [https://www.postgresql.org/docs/](https://www.postgresql.org/docs/)
 
-### 9. Contact
+### 10. Contact
 
 For questions or assistance, please contact open an issue on GitHub.

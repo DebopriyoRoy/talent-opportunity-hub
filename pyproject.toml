@@ -20,6 +20,7 @@ dev = [
     "factory-boy>=3.3.3",
     "pytest>=8.4.1",
     "pytest-django>=4.11.1",
+    "ruff>=0.12.8",
 ]
 
 
@@ -43,7 +44,8 @@ select = [
 exclude = [
     "migrations", 
     "node_modules", # may be needed for static libraries
-    ".venv"
+    ".venv",
+    "__pycache__"
 ]
 
 # Ignore specific rules if needed
