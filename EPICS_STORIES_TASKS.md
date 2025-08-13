@@ -7,6 +7,21 @@ This document breaks down the requirements from REQUIREMENTS.md into implementab
 - **Stories**: User-facing functionality (As a [user], I want [goal] so that [benefit])
 - **Tasks**: Technical implementation work
 
+**Team Assignments:**
+- **Roy**: Backend (API / Models / Business Logic) - core/, api/ + unit/integration tests for backend
+- **Harjeet**: Frontend & Templates - web/views, web/templates, web/static/ + unit/integration tests for frontend
+- **Adam**: DevOps & Infrastructure - config/, utils/, CI/CD, deployment + UI tests (Selenium) + unit/integration tests for DevOps work
+- **TBD**: Content creation, legal documents, business processes requiring external input
+
+**Tasks Requiring External Input (TBD):**
+- Terms and conditions content creation
+- Privacy policy content creation
+- Employer verification criteria definition
+- Learning resource content and curation
+- Business process documentation
+- Legal compliance review
+- Marketing content creation
+
 ---
 
 ## Epic 1: User Authentication System
@@ -20,7 +35,7 @@ This document breaks down the requirements from REQUIREMENTS.md into implementab
 ### Story 1.1: Student Registration and Email Verification
 **As a** MUN student  
 **I want to** register with my @mun.ca email address  
-**So that** I can create a profile and access opportunities
+**So that** I can create a profile and be matched with opportunities
 
 **Acceptance Criteria:**
 - Only @mun.ca email addresses are accepted
@@ -29,14 +44,14 @@ This document breaks down the requirements from REQUIREMENTS.md into implementab
 - Terms and conditions agreement required
 
 **Tasks:**
-- [ ] Create User model with role-based fields
-- [ ] Implement email validation for @mun.ca domain
-- [ ] Build registration form with email validation
-- [ ] Create email verification system with expiring tokens
-- [ ] Design multi-step registration wizard UI
-- [ ] Implement terms and conditions agreement workflow
-- [ ] Add form validation and error messaging
-- [ ] Write unit tests for registration flow
+- [ ] Create User model with role-based fields **[Roy]**
+- [ ] Implement email validation for @mun.ca domain **[Roy]**
+- [ ] Build registration form with email validation **[Harjeet]**
+- [ ] Create email verification system with expiring tokens **[Roy]**
+- [ ] Design multi-step registration wizard UI **[Harjeet]**
+- [ ] Implement terms and conditions agreement workflow **[Harjeet]**
+- [ ] Add form validation and error messaging **[Harjeet]**
+- [ ] Write unit tests for registration flow **[Roy]**
 
 ### Story 1.2: Employer Registration and Admin Approval
 **As an** employer  
@@ -50,14 +65,14 @@ This document breaks down the requirements from REQUIREMENTS.md into implementab
 - Re-application process available
 
 **Tasks:**
-- [ ] Create EmployerProfile model
-- [ ] Build employer registration form
-- [ ] Implement website domain validation
-- [ ] Create admin approval workflow
-- [ ] Build employer pending approval page
-- [ ] Design rejection notification system
-- [ ] Implement re-application process
-- [ ] Write unit tests for employer approval flow
+- [ ] Create EmployerProfile model **[Roy]**
+- [ ] Build employer registration form **[Harjeet]**
+- [ ] Implement website domain validation **[Roy]**
+- [ ] Create admin approval workflow **[Roy]**
+- [ ] Build employer pending approval page **[Harjeet]**
+- [ ] Design rejection notification system **[Roy]**
+- [ ] Implement re-application process **[Roy]**
+- [ ] Write unit tests for employer approval flow **[Roy]**
 
 ### Story 1.3: User Authentication and Password Management
 **As a** platform user  
@@ -71,14 +86,14 @@ This document breaks down the requirements from REQUIREMENTS.md into implementab
 - Role-based dashboard redirection
 
 **Tasks:**
-- [ ] Implement Django authentication views
-- [ ] Create unified login form
-- [ ] Build password reset functionality
-- [ ] Implement session timeout
-- [ ] Create role-based dashboard routing
-- [ ] Add password strength validation
-- [ ] Implement account lockout after failed attempts
-- [ ] Write authentication tests
+- [ ] Implement Django authentication views **[Roy]**
+- [ ] Create unified login form **[Harjeet]**
+- [ ] Build password reset functionality **[Roy]**
+- [ ] Implement session timeout **[Roy]**
+- [ ] Create role-based dashboard routing **[Harjeet]**
+- [ ] Add password strength validation **[Harjeet]**
+- [ ] Implement account lockout after failed attempts **[Roy]**
+- [ ] Write authentication tests **[Roy]**
 
 ### Story 1.4: Homepage Authentication Interface
 **As a** visitor  
@@ -91,12 +106,12 @@ This document breaks down the requirements from REQUIREMENTS.md into implementab
 - Differentiation between new and returning users
 
 **Tasks:**
-- [ ] Design homepage layout with auth options
-- [ ] Create role selection interface
-- [ ] Implement authentication choice page
-- [ ] Add responsive design for mobile
-- [ ] Create navigation breadcrumbs
-- [ ] Write integration tests for auth flow
+- [ ] Design homepage layout with auth options **[Harjeet]**
+- [ ] Create role selection interface **[Harjeet]**
+- [ ] Implement authentication choice page **[Harjeet]**
+- [ ] Add responsive design for mobile **[Harjeet]**
+- [ ] Create navigation breadcrumbs **[Harjeet]**
+- [ ] Write integration tests for auth flow **[Harjeet]**
 
 ---
 
@@ -121,15 +136,15 @@ This document breaks down the requirements from REQUIREMENTS.md into implementab
 - Profile completion tracking
 
 **Tasks:**
-- [ ] Create StudentProfile model with all fields
-- [ ] Build academic information form
-- [ ] Implement skills inventory with autocomplete
-- [ ] Create employment history form
-- [ ] Implement file upload for resume
-- [ ] Build profile completion progress indicator
-- [ ] Add form validation and error handling
-- [ ] Create profile preview functionality
-- [ ] Write model and form tests
+- [ ] Create StudentProfile model with all fields **[Roy]**
+- [ ] Build academic information form **[Harjeet]**
+- [ ] Implement skills inventory with autocomplete **[Harjeet]**
+- [ ] Create employment history form **[Harjeet]**
+- [ ] Implement file upload for resume **[Roy]**
+- [ ] Build profile completion progress indicator **[Harjeet]**
+- [ ] Add form validation and error handling **[Harjeet]**
+- [ ] Create profile preview functionality **[Harjeet]**
+- [ ] Write model and form tests **[Roy]**
 
 ### Story 2.2: Student Profile Enhancement
 **As a** student  
@@ -143,14 +158,14 @@ This document breaks down the requirements from REQUIREMENTS.md into implementab
 - Career goals and additional information
 
 **Tasks:**
-- [ ] Add external links fields to StudentProfile
-- [ ] Create availability preferences form
-- [ ] Implement location preference selection
-- [ ] Build career goals text editor
-- [ ] Add URL validation for external links
-- [ ] Create preference update workflow
-- [ ] Implement profile editing interface
-- [ ] Write validation tests
+- [ ] Add external links fields to StudentProfile **[Roy]**
+- [ ] Create availability preferences form **[Harjeet]**
+- [ ] Implement location preference selection **[Harjeet]**
+- [ ] Build career goals text editor **[Harjeet]**
+- [ ] Add URL validation for external links **[Roy]**
+- [ ] Create preference update workflow **[Harjeet]**
+- [ ] Implement profile editing interface **[Harjeet]**
+- [ ] Write validation tests **[Harjeet]**
 
 ### Story 2.3: Employer Profile Management
 **As an** employer  
@@ -165,14 +180,14 @@ This document breaks down the requirements from REQUIREMENTS.md into implementab
 - Industry categorization
 
 **Tasks:**
-- [ ] Extend EmployerProfile model with all fields
-- [ ] Build company information form
-- [ ] Create company description editor
-- [ ] Implement contact person management
-- [ ] Add website/social media validation
-- [ ] Create industry categorization system
-- [ ] Build employer profile editing interface
-- [ ] Write employer profile tests
+- [ ] Extend EmployerProfile model with all fields **[Roy]**
+- [ ] Build company information form **[Harjeet]**
+- [ ] Create company description editor **[Harjeet]**
+- [ ] Implement contact person management **[Harjeet]**
+- [ ] Add website/social media validation **[Roy]**
+- [ ] Create industry categorization system **[Roy]**
+- [ ] Build employer profile editing interface **[Harjeet]**
+- [ ] Write employer profile tests **[Roy]**
 
 ---
 
@@ -197,14 +212,14 @@ This document breaks down the requirements from REQUIREMENTS.md into implementab
 - Status management (active, paused, closed, filled)
 
 **Tasks:**
-- [ ] Create Project/Opportunity model
-- [ ] Build opportunity creation form
-- [ ] Implement skills specification interface
-- [ ] Create academic requirements selector
-- [ ] Add work arrangement options (remote/hybrid/on-site)
-- [ ] Implement status management workflow
-- [ ] Build opportunity preview functionality
-- [ ] Write opportunity model tests
+- [ ] Create Project/Opportunity model **[Roy]**
+- [ ] Build opportunity creation form **[Harjeet]**
+- [ ] Implement skills specification interface **[Harjeet]**
+- [ ] Create academic requirements selector **[Harjeet]**
+- [ ] Add work arrangement options (remote/hybrid/on-site) **[Harjeet]**
+- [ ] Implement status management workflow **[Roy]**
+- [ ] Build opportunity preview functionality **[Harjeet]**
+- [ ] Write opportunity model tests **[Roy]**
 
 ### Story 3.2: Opportunity Discovery and Search
 **As a** student  
@@ -218,14 +233,14 @@ This document breaks down the requirements from REQUIREMENTS.md into implementab
 - Filter by work arrangement and requirements
 
 **Tasks:**
-- [ ] Create opportunity listing view
-- [ ] Implement search functionality with Elasticsearch/PostgreSQL full-text
-- [ ] Build filtering interface (skills, location, type)
-- [ ] Create sorting options
-- [ ] Implement pagination for results
-- [ ] Add search result highlighting
-- [ ] Create responsive opportunity cards
-- [ ] Write search and filter tests
+- [ ] Create opportunity listing view **[Harjeet]**
+- [ ] Implement search functionality with Elasticsearch/PostgreSQL full-text **[Roy]**
+- [ ] Build filtering interface (skills, location, type) **[Harjeet]**
+- [ ] Create sorting options **[Harjeet]**
+- [ ] Implement pagination for results **[Harjeet]**
+- [ ] Add search result highlighting **[Harjeet]**
+- [ ] Create responsive opportunity cards **[Harjeet]**
+- [ ] Write search and filter tests **[Harjeet]**
 
 ---
 
@@ -250,14 +265,14 @@ This document breaks down the requirements from REQUIREMENTS.md into implementab
 - Weighted scoring with configurable parameters
 
 **Tasks:**
-- [ ] Design matching algorithm architecture
-- [ ] Implement skills similarity calculation
-- [ ] Create academic compatibility scoring
-- [ ] Build availability matching logic
-- [ ] Implement geographic distance calculation
-- [ ] Create weighted scoring system
-- [ ] Build configurable parameter system
-- [ ] Write comprehensive matching tests
+- [ ] Design matching algorithm architecture **[Roy]**
+- [ ] Implement skills similarity calculation **[Roy]**
+- [ ] Create academic compatibility scoring **[Roy]**
+- [ ] Build availability matching logic **[Roy]**
+- [ ] Implement geographic distance calculation **[Roy]**
+- [ ] Create weighted scoring system **[Roy]**
+- [ ] Build configurable parameter system **[Roy]**
+- [ ] Write comprehensive matching tests **[Roy]**
 
 ### Story 4.2: Match Presentation and Explanation
 **As a** student  
@@ -272,14 +287,14 @@ This document breaks down the requirements from REQUIREMENTS.md into implementab
 - Ranked results with filtering
 
 **Tasks:**
-- [ ] Create match result display components
-- [ ] Implement match score visualization
-- [ ] Build match explanation generator
-- [ ] Create missing skills analyzer
-- [ ] Implement learning resource suggestions
-- [ ] Build match result ranking system
-- [ ] Add result caching for performance
-- [ ] Write UI and logic tests
+- [ ] Create match result display components **[Harjeet]**
+- [ ] Implement match score visualization **[Harjeet]**
+- [ ] Build match explanation generator **[Roy]**
+- [ ] Create missing skills analyzer **[Roy]**
+- [ ] Implement learning resource suggestions **[TBD]**
+- [ ] Build match result ranking system **[Harjeet]**
+- [ ] Add result caching for performance **[Roy]**
+- [ ] Write UI and logic tests **[Harjeet]**
 
 ---
 
@@ -304,14 +319,14 @@ This document breaks down the requirements from REQUIREMENTS.md into implementab
 - Provide appeal process
 
 **Tasks:**
-- [ ] Create admin dashboard interface
-- [ ] Build employer review queue
-- [ ] Implement verification checklist
-- [ ] Create approval/rejection workflow
-- [ ] Build automated notification system
-- [ ] Implement appeal process
-- [ ] Add admin activity logging
-- [ ] Write admin workflow tests
+- [ ] Create admin dashboard interface **[Harjeet]**
+- [ ] Build employer review queue **[Harjeet]**
+- [ ] Implement verification checklist **[TBD]**
+- [ ] Create approval/rejection workflow **[Roy]**
+- [ ] Build automated notification system **[Roy]**
+- [ ] Implement appeal process **[Roy]**
+- [ ] Add admin activity logging **[Roy]**
+- [ ] Write admin workflow tests **[Roy]**
 
 ### Story 5.2: Platform Analytics and Reporting
 **As an** administrator  
@@ -326,14 +341,14 @@ This document breaks down the requirements from REQUIREMENTS.md into implementab
 - Export capabilities
 
 **Tasks:**
-- [ ] Design analytics data models
-- [ ] Implement metrics collection system
-- [ ] Build analytics dashboard
-- [ ] Create automated report generation
-- [ ] Implement data export functionality
-- [ ] Add real-time monitoring alerts
-- [ ] Create visualization components
-- [ ] Write analytics tests
+- [ ] Design analytics data models **[Roy]**
+- [ ] Implement metrics collection system **[Roy]**
+- [ ] Build analytics dashboard **[Harjeet]**
+- [ ] Create automated report generation **[Roy]**
+- [ ] Implement data export functionality **[Roy]**
+- [ ] Add real-time monitoring alerts **[Adam]**
+- [ ] Create visualization components **[Harjeet]**
+- [ ] Write analytics tests **[Roy]**
 
 ### Story 5.3: Content Moderation System
 **As an** administrator  
@@ -347,13 +362,13 @@ This document breaks down the requirements from REQUIREMENTS.md into implementab
 - Policy enforcement tools
 
 **Tasks:**
-- [ ] Implement content screening algorithms
-- [ ] Build user reporting interface
-- [ ] Create content moderation queue
-- [ ] Implement policy enforcement tools
-- [ ] Add automated flagging system
-- [ ] Create moderation dashboard
-- [ ] Write content moderation tests
+- [ ] Implement content screening algorithms **[Roy]**
+- [ ] Build user reporting interface **[Harjeet]**
+- [ ] Create content moderation queue **[Harjeet]**
+- [ ] Implement policy enforcement tools **[Roy]**
+- [ ] Add automated flagging system **[Roy]**
+- [ ] Create moderation dashboard **[Harjeet]**
+- [ ] Write content moderation tests **[Roy]**
 
 ---
 
@@ -377,13 +392,13 @@ This document breaks down the requirements from REQUIREMENTS.md into implementab
 - Privacy compliance monitoring
 
 **Tasks:**
-- [ ] Implement data retention policies
-- [ ] Create account deletion workflow
-- [ ] Build data export functionality
-- [ ] Implement privacy compliance checks
-- [ ] Create data archiving system
-- [ ] Add audit logging for data operations
-- [ ] Write privacy compliance tests
+- [ ] Implement data retention policies **[Roy]**
+- [ ] Create account deletion workflow **[Roy]**
+- [ ] Build data export functionality **[Roy]**
+- [ ] Implement privacy compliance checks **[Roy]**
+- [ ] Create data archiving system **[Roy]**
+- [ ] Add audit logging for data operations **[Roy]**
+- [ ] Write privacy compliance tests **[Roy]**
 
 ---
 
@@ -408,14 +423,14 @@ This document breaks down the requirements from REQUIREMENTS.md into implementab
 - Session management and timeouts
 
 **Tasks:**
-- [ ] Configure HTTPS/SSL certificates
-- [ ] Implement secure password hashing
-- [ ] Add SQL injection protection
-- [ ] Implement XSS protection
-- [ ] Create secure file upload system
-- [ ] Implement virus scanning
-- [ ] Configure session security
-- [ ] Write security tests
+- [ ] Configure HTTPS/SSL certificates **[Adam]**
+- [ ] Implement secure password hashing **[Roy]**
+- [ ] Add SQL injection protection **[Roy]**
+- [ ] Implement XSS protection **[Roy]**
+- [ ] Create secure file upload system **[Roy]**
+- [ ] Implement virus scanning **[Adam]**
+- [ ] Configure session security **[Roy]**
+- [ ] Write security tests **[Adam]**
 
 ### Story 7.2: Performance and Scalability
 **As a** platform user  
@@ -429,13 +444,13 @@ This document breaks down the requirements from REQUIREMENTS.md into implementab
 - Concurrent user support
 
 **Tasks:**
-- [ ] Implement database indexing strategy
-- [ ] Add caching layer (Redis)
-- [ ] Optimize database queries
-- [ ] Implement CDN for static assets
-- [ ] Add performance monitoring
-- [ ] Configure load balancing
-- [ ] Write performance tests
+- [ ] Implement database indexing strategy **[Roy]**
+- [ ] Add caching layer (Redis) **[Adam]**
+- [ ] Optimize database queries **[Roy]**
+- [ ] Implement CDN for static assets **[Adam]**
+- [ ] Add performance monitoring **[Adam]**
+- [ ] Configure load balancing **[Adam]**
+- [ ] Write performance tests **[Adam]**
 
 ---
 
@@ -459,13 +474,13 @@ This document breaks down the requirements from REQUIREMENTS.md into implementab
 - Intuitive mobile navigation
 
 **Tasks:**
-- [ ] Implement responsive CSS framework
-- [ ] Design mobile navigation patterns
-- [ ] Optimize images for mobile
-- [ ] Implement touch gestures
-- [ ] Test across devices and browsers
-- [ ] Optimize mobile performance
-- [ ] Write mobile UI tests
+- [ ] Implement responsive CSS framework **[Harjeet]**
+- [ ] Design mobile navigation patterns **[Harjeet]**
+- [ ] Optimize images for mobile **[Harjeet]**
+- [ ] Implement touch gestures **[Harjeet]**
+- [ ] Test across devices and browsers **[Adam]**
+- [ ] Optimize mobile performance **[Adam]**
+- [ ] Write mobile UI tests (Selenium) **[Adam]**
 
 ### Story 8.2: Accessibility Compliance
 **As a** user with disabilities  
@@ -479,13 +494,13 @@ This document breaks down the requirements from REQUIREMENTS.md into implementab
 - Proper color contrast ratios
 
 **Tasks:**
-- [ ] Implement semantic HTML structure
-- [ ] Add ARIA labels and roles
-- [ ] Ensure keyboard navigation
-- [ ] Test with screen readers
-- [ ] Validate color contrast ratios
-- [ ] Add focus indicators
-- [ ] Write accessibility tests
+- [ ] Implement semantic HTML structure **[Harjeet]**
+- [ ] Add ARIA labels and roles **[Harjeet]**
+- [ ] Ensure keyboard navigation **[Harjeet]**
+- [ ] Test with screen readers **[Adam]**
+- [ ] Validate color contrast ratios **[Harjeet]**
+- [ ] Add focus indicators **[Harjeet]**
+- [ ] Write accessibility tests (Selenium) **[Adam]**
 
 ---
 
