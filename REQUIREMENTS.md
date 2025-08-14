@@ -26,7 +26,7 @@ The Talent Opportunity Hub connects Memorial University of Newfoundland (MUN) st
 - **Primary Focus**: MUN students seeking opportunities with employers
 - **Geographic Scope**: Initially Newfoundland & Labrador, with expansion capability
 - **Project Types**: Internships, co-op placements, research projects, part-time work, full-time positions
-- **User Base**: 200+ students, 30+ employers (initial target)
+- **User Base**: 200+ students (40+ match/semester), 30+ employers (initial target)
 
 ### 1.3 Key Stakeholders
 - **Students**: Primary beneficiaries seeking opportunities
