@@ -1,0 +1,60 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Email Verification Required - Authentication{% endblock %}
+
+{% block content %}
+<div class="main-container">
+    <div class="header">
+        <h1>✉️ Email Verification Required</h1>
+        <p>Please verify your email to continue</p>
+        <div class="ai-status">
+            <div class="ai-indicator"></div>
+            <span>Account Security</span>
+        </div>
+    </div>
+
+    <div class="form-container">
+        <div class="text-center">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+            
+            <i class="bi bi-shield-exclamation" style="font-size: 4rem; color: #ffc107; margin-bottom: 1rem;"></i>
+            
+            <h3 class="mb-3">Email Verification Required</h3>
+            
+            <p class="text-muted mb-4">
+                Your account requires email verification before you can sign in. 
+                Please check your email for a verification link.
+            </p>
+            
+            <div class="alert alert-warning" role="alert">
+                <i class="bi bi-exclamation-triangle"></i>
+                <strong>Action Required:</strong> 
+                You must verify your email address before you can access your account.
+            </div>
+            
+            <div class="d-grid gap-2 mt-4">
+                <a href="{% url 'accounts:login' %}" class="btn btn-primary">
+                    <i class="bi bi-arrow-left"></i> Back to Sign In
+                </a>
+                <a href="{% url 'accounts:register' %}" class="btn btn-outline-primary">
+                    <i class="bi bi-person-plus"></i> Create New Account
+                </a>
+            </div>
+            
+            <div class="text-center mt-4">
+                <small class="text-muted">
+                    Need help? 
+                    <a href="{% url 'accounts:forgot_password' %}" class="text-decoration-none">Reset your password</a>
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

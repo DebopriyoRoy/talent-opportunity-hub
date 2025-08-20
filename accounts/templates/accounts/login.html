@@ -1,0 +1,144 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Sign In - Authentication{% endblock %}
+
+{% block content %}
+<div class="main-container">
+    <div class="header">
+        <h1>Sign In</h1>
+        <p>Welcome back</p>
+        <div class="ai-status">
+            <div class="ai-indicator"></div>
+            <span>Secure Login</span>
+        </div>
+    </div>
+
+    <div class="form-container">
+        <div class="row justify-content-center">
+            <div class="col-12">
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                {% if verified %}
+                    <div class="alert alert-success" role="alert">
+                        <i class="bi bi-check-circle"></i>
+                        <strong>Email Verified!</strong> Your account is now active. Please enter your password to continue.
+                    </div>
+                {% elif password_reset %}
+                    <div class="alert alert-success" role="alert">
+                        <i class="bi bi-key"></i>
+                        <strong>Password Reset Complete!</strong> Your password has been updated. You can now sign in with your new password.
+                    </div>
+                {% endif %}
+
+                <form method="post" id="loginForm">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email Address</label>
+                        <input type="email" class="form-control" id="email" name="email" required 
+                               autocomplete="username" placeholder="your.email@example.com" value="{{ prefilled_email|default:'' }}">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" class="form-control" id="password" name="password" 
+                               autocomplete="current-password" required>
+                    </div>
+
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="rememberMe" name="remember_me">
+                        <label class="form-check-label" for="rememberMe">Remember me</label>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">Sign In</button>
+                    </div>
+                </form>
+
+                <hr class="my-4">
+
+                <div class="text-center">
+                    <p class="text-muted">Don't have an account?</p>
+                    <a href="{% url 'accounts:register' %}" class="btn btn-outline-primary">Create Account</a>
+                </div>
+
+                <div class="text-center mt-3">
+                    <small class="text-muted">
+                        <a href="{% url 'accounts:forgot_password' %}" class="text-decoration-none">Forgot your password?</a>
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Auto-focus password field if email is pre-filled
+document.addEventListener('DOMContentLoaded', function() {
+    const emailField = document.getElementById('email');
+    const passwordField = document.getElementById('password');
+    
+    if (emailField.value && emailField.value.trim() !== '') {
+        passwordField.focus();
+    }
+});
+
+// Test account hotkeys
+document.addEventListener('keydown', function(e) {
+    if (e.ctrlKey && e.shiftKey) {
+        switch(e.key) {
+            case 'D':
+                e.preventDefault();
+                fillLoginData('demo@example.com', 'password123');
+                break;
+            case 'C':
+                e.preventDefault();
+                fillLoginData('mike.chen@mun.ca', 'password123');
+                break;
+            case 'T':
+                e.preventDefault();
+                fillLoginData('testemployer@techcorp.com', 'password123');
+                break;
+            case 'A':
+                e.preventDefault();
+                fillLoginData('admin@mun.ca', 'password123');
+                break;
+        }
+    }
+});
+
+function fillLoginData(email, password) {
+    document.getElementById('email').value = email;
+    document.getElementById('password').value = password;
+    
+    // Trigger email validation
+    const emailEvent = new Event('input', { bubbles: true });
+    document.getElementById('email').dispatchEvent(emailEvent);
+}
+
+// Form submission handling
+document.getElementById('loginForm').addEventListener('submit', function(e) {
+    const submitBtn = this.querySelector('button[type="submit"]');
+    const originalText = submitBtn.textContent;
+    
+    submitBtn.textContent = 'Signing in...';
+    submitBtn.disabled = true;
+    
+    // Re-enable if there's an error
+    setTimeout(() => {
+        if (submitBtn.disabled) {
+            submitBtn.textContent = originalText;
+            submitBtn.disabled = false;
+        }
+    }, 5000);
+});
+</script>
+{% endblock %}

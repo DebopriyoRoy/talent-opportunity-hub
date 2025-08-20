@@ -1,0 +1,33 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "provider": {
+    "gemma": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "CAIR Local Gemma",
+      "options": {
+        "baseURL": "http://localhost:8080/v1"
+      },
+      "models": {
+        "gemma": {
+          "id": "gemma",
+          "name": "Gemma",
+          "tool_call": false
+        }
+      }
+    },
+    "gpt-oss": {
+      "npm": "@ai-sdk/openai-compatible", 
+      "name": "CAIR Local GPT-OSS",
+      "options": {
+        "baseURL": "http://localhost:8083/v1"
+      },
+      "models": {
+        "gpt-oss": {
+          "id": "gpt-oss",
+          "name": "GPT-OSS",
+          "tool_call": false
+        }
+      }
+    }
+  }
+}

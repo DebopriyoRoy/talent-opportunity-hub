@@ -37,6 +37,12 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    # Project apps
+    "accounts",
+    "core",
+    "api",
+    "web",
+    "utils",
 ]
 
 MIDDLEWARE = [
@@ -58,6 +64,7 @@ TEMPLATES = [
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
+                "django.template.context_processors.debug",
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
@@ -120,3 +127,37 @@ STATIC_URL = "static/"
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# Custom User Model
+AUTH_USER_MODEL = 'accounts.User'
+
+# Accounts App Settings
+ACCOUNTS_USER_TYPES = [
+    ("student", "Student"),
+    ("employer", "Employer"),
+    ("admin", "Administrator"),
+]
+
+# Email domain restrictions per user type
+ACCOUNTS_REQUIRED_EMAIL_DOMAINS = {
+    'student': '@mun.ca',
+    'employer': None,  # No restriction
+}
+
+# Email verification settings
+ACCOUNTS_REQUIRE_EMAIL_VERIFICATION = True
+ACCOUNTS_VERIFICATION_REQUIRED_TYPES = ['student']  # Empty list = all types
+ACCOUNTS_EMAIL_TOKEN_EXPIRY_HOURS = 24
+
+# Password settings
+ACCOUNTS_MIN_PASSWORD_LENGTH = 8
+ACCOUNTS_PASSWORD_TOKEN_EXPIRY_HOURS = 1
+
+# Login/logout redirect URLs
+ACCOUNTS_LOGIN_REDIRECT_URL = '/'
+ACCOUNTS_LOGOUT_REDIRECT_URL = '/accounts/login/'
+ACCOUNTS_POST_REGISTRATION_REDIRECT = '/accounts/email-sent/'
+
+# Media files (for resume uploads)
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'

@@ -1,0 +1,90 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Email Simulation - Authentication{% endblock %}
+
+{% block content %}
+<div class="main-container">
+    <div class="header">
+        <h1>📧 Simulated Email</h1>
+        <div class="ai-status">
+            <div class="ai-indicator"></div>
+            <span>Demo Email Simulation</span>
+        </div>
+    </div>
+
+    <div class="form-container">
+        {% if invalid %}
+            <div class="alert alert-danger">
+                <h4>Invalid Verification Link</h4>
+                <p>This verification link is not valid. It may have been already used or does not exist.</p>
+                <a href="{% url 'accounts:register' %}" class="btn btn-primary">Register New Account</a>
+            </div>
+        {% else %}
+            <div class="card">
+                <div class="card-header bg-light">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <strong>From:</strong> Authentication System &lt;noreply@example.com&gt;<br>
+                            <strong>To:</strong> {{ user.email }}<br>
+                            <strong>Subject:</strong> Verify Your Account
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <small class="text-muted">
+                                {% if expired %}
+                                    <span class="badge bg-danger">Expired</span>
+                                {% else %}
+                                    <span class="badge bg-success">Active</span>
+                                {% endif %}
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card-body">
+                    <div class="email-content">
+                        <h3>Welcome, {{ user.first_name }}!</h3>
+                        
+                        <p>Thank you for creating an account with us.</p>
+                        
+                        <p>To complete your registration and activate your account, please verify your email address by clicking the button below:</p>
+                        
+                        {% if not expired %}
+                            <div class="text-center my-4">
+                                <a href="{% url 'accounts:verify_email_token' token %}" class="verification-button">
+                                    Verify Email Address
+                                </a>
+                            </div>
+                        {% else %}
+                            <div class="alert alert-warning">
+                                <strong>Link Expired:</strong> This verification link has expired. Please request a new one.
+                            </div>
+                        {% endif %}
+                        
+                        <p>If the button doesn't work, you can copy and paste this link into your browser:</p>
+                        <p style="word-break: break-all; font-family: monospace; background: #f8f9fa; padding: 10px; border-radius: 4px;">
+                            {{ request.build_absolute_uri }}{% url 'accounts:verify_email_token' token %}
+                        </p>
+                        
+                        <p><strong>Important:</strong> This link will expire on {{ expires_at|date:"F j, Y" }} at {{ expires_at|time:"g:i A" }}.</p>
+                        
+                        <p>If you didn't create this account, you can safely ignore this email.</p>
+                        
+                        <hr>
+                        
+                        <p style="font-size: 0.9em; color: #666;">
+                            <strong>Note:</strong> This is a simulated email for development purposes. 
+                            In production, this would be sent to your actual email address.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-3">
+                <a href="{% url 'accounts:login' %}" class="btn btn-outline-primary">
+                    <i class="bi bi-arrow-left"></i> Back to Sign In
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,581 @@
+/* Custom CSS for Talent Opportunity Hub */
+
+:root {
+  /* MUN Brand Colors */
+  --mun-red: #8b0000;
+  --mun-gold: #ffd700;
+  --ocean-blue: #007bbf;
+  --success-green: #28a745;
+  
+  /* Extended Palette */
+  --primary-dark: #6c0000;
+  --primary-light: #a41e22;
+  --secondary-light: #e6f3ff;
+  --accent-orange: #ff6b35;
+  
+  /* Neutral Colors */
+  --gray-100: #f8f9fa;
+  --gray-200: #e9ecef;
+  --gray-300: #dee2e6;
+  --gray-600: #6c757d;
+  --gray-800: #343a40;
+  --gray-900: #212529;
+  
+  /* Shadows */
+  --shadow-sm: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+  --shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+  --shadow-lg: 0 1rem 3rem rgba(0, 0, 0, 0.175);
+}
+
+/* Override Bootstrap Primary Colors */
+.btn-primary {
+  background-color: var(--ocean-blue);
+  border-color: var(--ocean-blue);
+}
+
+.btn-primary:hover {
+  background-color: #006ba6;
+  border-color: #006ba6;
+}
+
+.text-primary {
+  color: var(--ocean-blue) !important;
+}
+
+.bg-primary {
+  background-color: var(--mun-red) !important;
+}
+
+.text-success {
+  color: var(--success-green) !important;
+}
+
+/* Base Styles */
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  line-height: 1.6;
+  scroll-behavior: smooth;
+}
+
+.main-content {
+  margin-top: 76px; /* Account for fixed navbar */
+}
+
+/* Navigation Styles */
+.navbar-brand {
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.navbar-nav .nav-link {
+  font-weight: 500;
+  transition: color 0.3s ease;
+}
+
+.navbar-nav .nav-link:hover {
+  color: var(--ocean-blue) !important;
+}
+
+/* Hero Section */
+.hero-section {
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(45deg, rgba(0, 123, 191, 0.05), rgba(255, 215, 0, 0.05));
+  z-index: 1;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+}
+
+.hero-section h1 {
+  font-weight: 800;
+  line-height: 1.2;
+  margin-bottom: 1.5rem;
+}
+
+.hero-cta .btn {
+  font-weight: 600;
+  padding: 0.8rem 2rem;
+  border-radius: 50px;
+  transition: all 0.3s ease;
+  box-shadow: var(--shadow);
+}
+
+.hero-cta .btn:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+.hero-stats {
+  padding: 1rem 0;
+  border-top: 2px solid var(--gray-200);
+}
+
+.hero-stats i {
+  font-size: 1.2rem;
+}
+
+/* Hero Graphic */
+.hero-image {
+  position: relative;
+  z-index: 2;
+}
+
+.connection-graphic {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+  padding: 2rem;
+  background: white;
+  border-radius: 20px;
+  box-shadow: var(--shadow-lg);
+  margin: 2rem 0;
+}
+
+.student-node, .employer-node, .ai-hub {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1.5rem;
+  background: linear-gradient(135deg, #f8f9fa, white);
+  border-radius: 15px;
+  box-shadow: var(--shadow);
+  transition: transform 0.3s ease;
+}
+
+.student-node:hover, .employer-node:hover, .ai-hub:hover {
+  transform: scale(1.05);
+}
+
+.student-node i {
+  font-size: 2.5rem;
+  color: var(--ocean-blue);
+  margin-bottom: 0.5rem;
+}
+
+.employer-node i {
+  font-size: 2.5rem;
+  color: var(--success-green);
+  margin-bottom: 0.5rem;
+}
+
+.ai-hub i {
+  font-size: 2.5rem;
+  color: var(--mun-gold);
+  margin-bottom: 0.5rem;
+}
+
+.connection-line {
+  width: 4px;
+  height: 50px;
+  background: linear-gradient(to bottom, var(--ocean-blue), var(--success-green));
+  border-radius: 2px;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0% { opacity: 1; }
+  50% { opacity: 0.5; }
+  100% { opacity: 1; }
+}
+
+/* Feature Cards */
+.features-section {
+  padding: 6rem 0;
+}
+
+.feature-card {
+  background: white;
+  border-radius: 15px;
+  padding: 2.5rem;
+  text-align: center;
+  box-shadow: var(--shadow);
+  transition: all 0.3s ease;
+  border: 1px solid var(--gray-200);
+}
+
+.feature-card:hover {
+  transform: translateY(-10px);
+  box-shadow: var(--shadow-lg);
+}
+
+.feature-icon {
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 1.5rem;
+  background: linear-gradient(135deg, var(--ocean-blue), var(--primary-light));
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.feature-icon i {
+  font-size: 2rem;
+  color: white;
+}
+
+.feature-card h4 {
+  font-weight: 700;
+  margin-bottom: 1rem;
+  color: var(--gray-800);
+}
+
+/* Statistics Section */
+.stats-section {
+  background: linear-gradient(135deg, #f8f9fa 0%, white 100%);
+  padding: 4rem 0;
+}
+
+.stat-item {
+  text-align: center;
+  padding: 2rem 1rem;
+}
+
+.stat-number {
+  font-size: 3rem;
+  font-weight: 800;
+  color: var(--ocean-blue);
+  display: block;
+  line-height: 1;
+}
+
+.stat-label {
+  font-size: 1.1rem;
+  color: var(--gray-600);
+  font-weight: 500;
+  margin-top: 0.5rem;
+}
+
+/* How It Works Section */
+.how-it-works-section {
+  padding: 6rem 0;
+}
+
+.step-item {
+  position: relative;
+  padding: 2rem 1rem;
+}
+
+.step-number {
+  position: absolute;
+  top: -1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60px;
+  height: 60px;
+  background: var(--ocean-blue);
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  font-weight: 700;
+  box-shadow: var(--shadow);
+  z-index: 2;
+}
+
+.step-icon {
+  margin: 2rem 0 1.5rem;
+}
+
+.step-icon i {
+  font-size: 3rem;
+  color: var(--success-green);
+}
+
+.step-item h4 {
+  font-weight: 700;
+  margin-bottom: 1rem;
+  color: var(--gray-800);
+}
+
+/* User Type Cards */
+.user-cards-section {
+  padding: 6rem 0;
+  background: linear-gradient(135deg, var(--secondary-light) 0%, #f8f9fa 100%);
+}
+
+.user-type-card {
+  background: white;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+  transition: all 0.3s ease;
+  border: 1px solid var(--gray-200);
+}
+
+.user-type-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 2rem 4rem rgba(0, 0, 0, 0.15);
+}
+
+.user-type-card .card-header {
+  padding: 2rem;
+  text-align: center;
+  background: linear-gradient(135deg, var(--ocean-blue), var(--primary-light));
+  color: white;
+}
+
+.student-card .card-header {
+  background: linear-gradient(135deg, var(--ocean-blue), #0056b3);
+}
+
+.employer-card .card-header {
+  background: linear-gradient(135deg, var(--success-green), #1e7e34);
+}
+
+.user-type-card .card-header i {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+  display: block;
+}
+
+.user-type-card .card-header h3 {
+  font-weight: 700;
+  margin: 0;
+}
+
+.user-type-card .card-body {
+  padding: 2.5rem;
+}
+
+.user-type-card .card-body h4 {
+  font-weight: 700;
+  margin-bottom: 1rem;
+  color: var(--gray-800);
+}
+
+.benefits-list {
+  list-style: none;
+  padding: 0;
+  margin: 2rem 0;
+}
+
+.benefits-list li {
+  padding: 0.5rem 0;
+  padding-left: 2rem;
+  position: relative;
+  color: var(--gray-700);
+}
+
+.benefits-list li::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  top: 0.5rem;
+  color: var(--success-green);
+  font-weight: bold;
+}
+
+/* Trust Section */
+.trust-section {
+  padding: 6rem 0;
+  background: linear-gradient(135deg, var(--mun-red) 0%, var(--primary-dark) 100%);
+}
+
+.trust-features .d-flex {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 1.5rem;
+  border-radius: 10px;
+  backdrop-filter: blur(10px);
+}
+
+.university-badge {
+  padding: 3rem;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  backdrop-filter: blur(10px);
+}
+
+/* CTA Section */
+.cta-section {
+  padding: 6rem 0;
+  background: linear-gradient(135deg, #f8f9fa 0%, white 100%);
+}
+
+.cta-buttons .btn {
+  font-weight: 600;
+  padding: 1rem 2.5rem;
+  border-radius: 50px;
+  transition: all 0.3s ease;
+  box-shadow: var(--shadow);
+}
+
+.cta-buttons .btn:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+/* Footer */
+.footer {
+  background: linear-gradient(135deg, var(--gray-900) 0%, var(--gray-800) 100%) !important;
+}
+
+.footer h5, .footer h6 {
+  color: white;
+  font-weight: 700;
+}
+
+.footer a {
+  color: var(--gray-300);
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.footer a:hover {
+  color: var(--mun-gold);
+}
+
+.social-links a {
+  font-size: 1.5rem;
+  transition: all 0.3s ease;
+}
+
+.social-links a:hover {
+  transform: translateY(-2px);
+  color: var(--mun-gold) !important;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .hero-section h1 {
+    font-size: 2.5rem;
+  }
+  
+  .hero-cta .btn {
+    display: block;
+    width: 100%;
+    margin-bottom: 1rem;
+  }
+  
+  .connection-graphic {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  
+  .connection-line {
+    display: none;
+  }
+  
+  .step-number {
+    position: relative;
+    top: 0;
+    left: 0;
+    transform: none;
+    margin: 0 auto 1rem;
+  }
+  
+  .stat-number {
+    font-size: 2.5rem;
+  }
+  
+  .feature-card,
+  .user-type-card .card-body {
+    padding: 2rem;
+  }
+}
+
+@media (max-width: 576px) {
+  .hero-section {
+    padding: 2rem 0;
+  }
+  
+  .features-section,
+  .how-it-works-section,
+  .user-cards-section,
+  .trust-section,
+  .cta-section {
+    padding: 4rem 0;
+  }
+  
+  .feature-card,
+  .user-type-card .card-body {
+    padding: 1.5rem;
+  }
+  
+  .connection-graphic {
+    padding: 1rem;
+  }
+  
+  .student-node, .employer-node, .ai-hub {
+    padding: 1rem;
+    font-size: 0.9rem;
+  }
+  
+  .student-node i, .employer-node i, .ai-hub i {
+    font-size: 2rem;
+  }
+}
+
+/* Animations */
+.feature-card,
+.user-type-card,
+.step-item {
+  animation: fadeInUp 0.6s ease-out;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Utility Classes */
+.text-gradient {
+  background: linear-gradient(135deg, var(--ocean-blue), var(--success-green));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.btn-gradient {
+  background: linear-gradient(135deg, var(--ocean-blue), var(--success-green));
+  border: none;
+  color: white;
+}
+
+.btn-gradient:hover {
+  background: linear-gradient(135deg, #006ba6, #1e7e34);
+  color: white;
+}
+
+/* Loading States */
+.loading {
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.spinner {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 3px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  border-top-color: white;
+  animation: spin 1s ease-in-out infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
