@@ -306,6 +306,14 @@ This document breaks down the requirements from REQUIREMENTS.md into implementab
 
 **Requirements Covered**: REQ-ADMIN-001 through REQ-ADMIN-014
 
+Email server integration
+
+Selenium UI Test
+
+Vuniribility scan
+
+Name and certificate 
+
 ### Story 5.1: Employer Approval Workflow
 **As an** administrator  
 **I want to** review and approve employer applications  
@@ -409,6 +417,10 @@ This document breaks down the requirements from REQUIREMENTS.md into implementab
 **Acceptance Criteria**: Platform is secure, performs well, and protects user data.
 
 **Requirements Covered**: NFR-SEC-001 through NFR-SEC-010, CONST-SEC-001 through CONST-SEC-008
+
+Build container for deployment
+
+Get permission for open access
 
 ### Story 7.1: Security Implementation
 **As a** platform operator  
