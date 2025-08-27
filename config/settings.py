@@ -16,16 +16,16 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Environment detection
 # Check if running in a container environment
 IN_CONTAINER = (
-    os.path.exists("/.dockerenv") or 
-    os.path.exists("/run/.containerenv") or  # Podman containers
-    config("CONTAINER_ENV", default=False, cast=bool)
+    os.path.exists("/.dockerenv")
+    or os.path.exists("/run/.containerenv")  # Podman containers
+    or config("CONTAINER_ENV", default=False, cast=bool)
 )
 
 # SECURITY WARNING: keep the secret key used in production secret!
 # Use a development-specific key (never use in production)
 SECRET_KEY = config(
-    "DJANGO_SECRET_KEY", 
-    default="django-insecure-dev-ca1e2-%8e=oiz0i&j#w)wc7j$d72(va^2%#rpe-5o2p*pnk@oi"
+    "DJANGO_SECRET_KEY",
+    default="django-insecure-dev-ca1e2-%8e=oiz0i&j#w)wc7j$d72(va^2%#rpe-5o2p*pnk@oi",
 )
 
 # SECURITY WARNING: don't run with debug turned on in production!
@@ -48,7 +48,7 @@ INSTALLED_APPS = [
     # Local apps
     "core",
     "api",
-    "web", 
+    "web",
     "utils",
     "accounts",
 ]
@@ -173,8 +173,7 @@ if IN_CONTAINER and not config("EMAIL_BACKEND", default=None):
 else:
     # Local development - use console backend (prints emails to terminal)
     EMAIL_BACKEND = config(
-        "EMAIL_BACKEND", 
-        default="django.core.mail.backends.console.EmailBackend"
+        "EMAIL_BACKEND", default="django.core.mail.backends.console.EmailBackend"
     )
     EMAIL_HOST = config("EMAIL_HOST", default="localhost")
     EMAIL_PORT = config("EMAIL_PORT", default=25, cast=int)
