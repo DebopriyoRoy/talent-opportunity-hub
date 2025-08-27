@@ -50,7 +50,6 @@ INSTALLED_APPS = [
     "api",
     "web",
     "utils",
-    "accounts",
 ]
 
 MIDDLEWARE = [
