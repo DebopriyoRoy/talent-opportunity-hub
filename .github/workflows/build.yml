@@ -173,7 +173,12 @@ jobs:
         IFS=',' read -ra TAG_ARRAY <<< "${{ steps.meta.outputs.tags }}"
         MAIN_TAG="${TAG_ARRAY[0]}"
         
-        buildah run "$MAIN_TAG" -- python manage.py check --settings=config.settings-prod
+        # Test production container with minimal required environment
+        buildah run \
+          --env DJANGO_SECRET_KEY=test-key-for-ci \
+          --env DATABASE_URL=sqlite:///tmp/test.db \
+          --env DJANGO_ALLOWED_HOSTS=localhost \
+          "$MAIN_TAG" -- python manage.py check --settings=config.settings-prod
         
         echo "Production image test passed"
 
