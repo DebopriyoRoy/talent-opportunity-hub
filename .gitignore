@@ -205,3 +205,40 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+
+.DS_Store
+
+# Container and deployment related files
+.env.prod
+.env.local
+.env.staging
+staticfiles/
+media/
+
+# Podman and container volumes
+.podman-compose-*
+podman-compose.override.yml
+
+# VS Code Dev Container
+.devcontainer/.vscode/
+
+# Container build artifacts
+.buildah/
+.container-*
+
+# OpenShift/Kubernetes
+*.deployment.yaml
+k8s/secrets/
+openshift/secrets/
+
+# Database backups and data
+*.sql
+*.dump
+backups/
+postgres-data/
+
+CLAUDE.md
+CONTAINERS.MD
+
+# Wait until using openshift
+deploy.yml

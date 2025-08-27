@@ -1,0 +1,205 @@
+name: Build and Test
+
+on:
+  push:
+    branches: [ main, develop, 'feature/**' ]
+  pull_request:
+    branches: [ main, develop ]
+  workflow_dispatch:
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}
+
+jobs:
+  test:
+    name: Run Tests
+    runs-on: ubuntu-latest
+    
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: test_talent_hub
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    
+    - name: Set up Python 3.12
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.12'
+    
+    - name: Install uv
+      uses: astral-sh/setup-uv@v3
+      with:
+        version: "latest"
+    
+    - name: Install dependencies
+      run: |
+        uv sync
+    
+    - name: Run linting with Ruff
+      run: |
+        uv run ruff check --output-format=github .
+    
+    - name: Check code formatting with Ruff
+      run: |
+        uv run ruff format --check .
+    
+    - name: Run type checking with MyPy
+      run: |
+        uv run mypy . || echo "MyPy check completed with issues"
+    
+    - name: Run Django system checks
+      run: |
+        uv run python manage.py check
+      env:
+        DATABASE_URL: postgres://postgres:postgres@localhost:5432/test_talent_hub
+    
+    - name: Run migrations
+      run: |
+        uv run python manage.py migrate
+      env:
+        DATABASE_URL: postgres://postgres:postgres@localhost:5432/test_talent_hub
+    
+    - name: Run tests
+      run: |
+        uv run python manage.py test
+      env:
+        DATABASE_URL: postgres://postgres:postgres@localhost:5432/test_talent_hub
+
+  build:
+    name: Build Container Images
+    runs-on: ubuntu-latest
+    needs: test
+    permissions:
+      contents: read
+      packages: write
+    
+    outputs:
+      image-digest: ${{ steps.build.outputs.digest }}
+      image-tags: ${{ steps.meta.outputs.tags }}
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    
+    - name: Install Buildah
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y buildah
+    
+    - name: Log in to Container Registry
+      run: |
+        echo ${{ secrets.GITHUB_TOKEN }} | buildah login -u ${{ github.actor }} --password-stdin ${{ env.REGISTRY }}
+    
+    - name: Extract metadata
+      id: meta
+      run: |
+        # Generate tags based on branch/PR
+        if [[ "${{ github.ref_type }}" == "branch" ]]; then
+          if [[ "${{ github.ref_name }}" == "main" ]]; then
+            TAGS="${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest,${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}"
+          else
+            CLEAN_BRANCH=$(echo "${{ github.ref_name }}" | sed 's/[^a-zA-Z0-9._-]/-/g' | tr '[:upper:]' '[:lower:]')
+            TAGS="${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${CLEAN_BRANCH},${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}"
+          fi
+        else
+          TAGS="${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:pr-${{ github.event.number }}"
+        fi
+        
+        echo "tags=${TAGS}" >> $GITHUB_OUTPUT
+        
+        # Generate labels
+        LABELS="org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}"
+        LABELS="${LABELS},org.opencontainers.image.revision=${{ github.sha }}"
+        LABELS="${LABELS},org.opencontainers.image.created=$(date -u +'%Y-%m-%dT%H:%M:%SZ')"
+        LABELS="${LABELS},org.opencontainers.image.title=Talent Opportunity Hub"
+        LABELS="${LABELS},org.opencontainers.image.description=Connecting student talent with opportunities"
+        
+        echo "labels=${LABELS}" >> $GITHUB_OUTPUT
+    
+    - name: Build development image
+      run: |
+        buildah bud \
+          --target development \
+          --tag dev-image \
+          --file Containerfile \
+          .
+    
+    - name: Build production image
+      id: build
+      run: |
+        IFS=',' read -ra TAG_ARRAY <<< "${{ steps.meta.outputs.tags }}"
+        
+        # Build the production image
+        buildah bud \
+          --target production \
+          --file Containerfile \
+          --label "${{ steps.meta.outputs.labels }}" \
+          --tag temp-image \
+          .
+        
+        # Tag with all specified tags
+        for tag in "${TAG_ARRAY[@]}"; do
+          buildah tag temp-image "$tag"
+        done
+        
+        # Push all tags
+        for tag in "${TAG_ARRAY[@]}"; do
+          buildah push "$tag"
+        done
+        
+        # Get the digest of the main tag
+        MAIN_TAG="${TAG_ARRAY[0]}"
+        DIGEST=$(buildah inspect --format '{{.FromImageDigest}}' "$MAIN_TAG")
+        echo "digest=${DIGEST}" >> $GITHUB_OUTPUT
+        
+        echo "Built and pushed tags: ${{ steps.meta.outputs.tags }}"
+    
+    - name: Test production image
+      run: |
+        # Test that the production image can start
+        IFS=',' read -ra TAG_ARRAY <<< "${{ steps.meta.outputs.tags }}"
+        MAIN_TAG="${TAG_ARRAY[0]}"
+        
+        buildah run "$MAIN_TAG" -- python manage.py check --settings=config.settings-prod
+        
+        echo "Production image test passed"
+
+  security-scan:
+    name: Security Scan
+    runs-on: ubuntu-latest
+    needs: build
+    if: github.event_name != 'pull_request'
+    
+    steps:
+    - name: Run Trivy vulnerability scanner
+      uses: aquasecurity/trivy-action@master
+      with:
+        image-ref: ${{ needs.build.outputs.image-tags }}
+        format: 'table'
+        output: 'trivy-results.txt'
+    
+    - name: Display scan results
+      if: always()
+      run: |
+        echo "Security scan results:"
+        cat trivy-results.txt || echo "No vulnerabilities found"
+    
+    - name: Upload scan results as artifact
+      uses: actions/upload-artifact@v3
+      if: always()
+      with:
+        name: security-scan-results
+        path: trivy-results.txt

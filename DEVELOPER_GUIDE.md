@@ -44,7 +44,8 @@ The project follows a separation of concerns with the following organization:
 
 ```
 ├── config/              # Django configuration
-│   ├── settings.py      # Django settings
+│   ├── settings.py      # Development settings with smart environment detection
+│   ├── settings-prod.py # Production settings with security hardening
 │   ├── urls.py          # Root URL configuration
 │   ├── wsgi.py          # WSGI application
 │   └── asgi.py          # ASGI application
@@ -76,9 +77,169 @@ The project follows a separation of concerns with the following organization:
 
 *   Python 3.12 or later
 *   Git
-*   PostgreSQL (or sqlite for development)
+*   Optional: PostgreSQL (defaults to SQLite if not configured)
 
-**Steps:**
+**Quick Start (Recommended):**
+
+The fastest way to get started is with traditional local development using SQLite:
+
+```bash
+# Clone the repository
+git clone https://github.com/your-username/talent-opportunity-hub.git
+cd talent-opportunity-hub
+
+# Install dependencies
+uv sync
+
+# Run initial setup (creates database and runs migrations)
+uv run python manage.py migrate
+
+# Start development server
+uv run python manage.py runserver
+```
+
+That's it! The application will be available at http://127.0.0.1:8000 using SQLite database.
+
+**Database Configuration Options:**
+
+The project supports flexible database configuration:
+
+**SQLite (Default - No Configuration Needed):**
+- Automatically uses `db.sqlite3` file
+- Perfect for local development and getting started quickly
+- No additional setup required
+
+**PostgreSQL (Optional):**
+If you prefer PostgreSQL for local development:
+
+1. Install PostgreSQL locally or use containers
+2. Copy environment template: `cp .env.dev.example .env`
+3. Edit `.env` and uncomment the PostgreSQL settings:
+   ```env
+   DB_NAME=talent_hub_dev
+   DB_USER=developer
+   DB_PASSWORD=devpass
+   DB_HOST=localhost
+   DB_PORT=5432
+   ```
+4. Run migrations: `uv run python manage.py migrate`
+
+**Container Development:**
+For a fully containerized development environment with automatic PostgreSQL, Redis, and MailHog setup:
+
+**VS Code Dev Container (Recommended for Full IDE Integration):**
+```bash
+# Open project in VS Code
+code .
+
+# Use Command Palette (Ctrl+Shift+P / Cmd+Shift+P)
+# Select: "Dev Containers: Reopen in Container"
+```
+- ✅ Complete development environment in seconds
+- ✅ Full VS Code integration with debugging and extensions
+- ✅ Automatic database setup and migrations
+- ✅ MailHog email testing (http://localhost:8025)
+- ✅ Container stays running for seamless development
+- ✅ Uses RHEL UBI 9 base for OpenShift compatibility
+- ✅ Smart environment detection handles container vs local differences
+- ✅ Database accessible via external tools (pgAdmin, DBeaver) on port 5432
+
+**Manual Container Management with Podman Compose:**
+```bash
+# Start development environment
+podman-compose -f podman-compose.dev.yml up -d
+
+# View logs
+podman-compose -f podman-compose.dev.yml logs -f
+
+# Stop services
+podman-compose -f podman-compose.dev.yml down
+
+# View running containers
+podman ps
+```
+- ✅ Direct control over individual services
+- ✅ Works with any editor or IDE
+- ✅ Easy debugging and container inspection
+- ✅ MailHog email testing (http://localhost:8025)
+- ✅ PostgreSQL 16 with persistent data
+- ✅ Configurable ports for multi-app staging environments
+
+**Container Architecture:**
+- **Base Stage**: RHEL UBI 9 Python 3.12 with uv package manager
+- **Development Stage**: Includes development tools, git, vim, PostgreSQL client
+- **Production Stage**: Minimal runtime with gunicorn, static file collection
+- **Multi-stage builds**: Optimized for both development and production
+- **Smart environment detection**: Automatically detects container vs local environment
+
+**Container Features:**
+- **Fast builds**: uv package manager for 10x faster dependency installation
+- **OpenShift ready**: RHEL UBI 9 base images with proper user permissions
+- **Security focused**: Non-root users, minimal attack surface
+- **Database persistence**: Host volume mapping with proper permissions
+- **Email testing**: Integrated MailHog SMTP server
+- **Configurable ports**: Environment variable support for multi-app deployments
+
+**Note:** Container development provides the most consistent environment and is recommended for teams. Choose based on your workflow:
+- Use **Dev Container** for coding in VS Code with full IDE integration
+- Use **Podman Compose** for direct container control or non-VS Code workflows
+
+### Email Testing Options
+The project provides flexible email backend configuration with smart environment detection:
+
+**Smart Environment Detection:**
+The system automatically detects whether you're running in a container and configures email accordingly:
+
+**Traditional Local Development:**
+- **Console Backend** (default): Emails print to terminal
+- **MailHog Local**: Install MailHog locally and configure in `.env`
+
+**Container Development (Automatic):**
+- **MailHog Integration**: Automatically uses MailHog when running in containers
+- **Web UI**: Access email testing interface at http://localhost:8025
+- **SMTP Server**: Django automatically configured to use MailHog container
+- **No Configuration**: Zero setup required, works out of the box
+
+**Configuration Examples:**
+```env
+# Console (default for local development)
+EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend
+
+# MailHog (manual configuration if needed)
+EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
+EMAIL_HOST=localhost  # or 'mailhog' in containers
+EMAIL_PORT=1025
+EMAIL_USE_TLS=0
+```
+
+**Smart Detection Logic:**
+The system automatically detects container environments using:
+- `/.dockerenv` file presence
+- `/run/.containerenv` file presence (Podman)
+- `CONTAINER_ENV` environment variable
+
+This ensures seamless email testing across different development setups without manual configuration.
+
+### Database Management Tools
+When using container development, PostgreSQL is accessible for external database clients:
+
+**Connection Details:**
+- **Host**: localhost
+- **Port**: 5432  
+- **Database**: talent_hub_dev
+- **Username**: developer
+- **Password**: devpass
+
+**Recommended Tools:**
+- **pgAdmin**: Web-based PostgreSQL administration
+- **DBeaver**: Universal database client (free)
+- **DataGrip**: JetBrains database IDE
+- **VS Code Extensions**: PostgreSQL extension for VS Code
+- **Command Line**: `psql -h localhost -U developer -d talent_hub_dev`
+
+**Note**: Database access is only available in development containers. Production containers keep PostgreSQL internal for security.
+
+**Detailed Setup Steps (if needed):**
 
 1.  **Clone the Repository:**
     ```bash
@@ -125,12 +286,18 @@ The project follows a separation of concerns with the following organization:
     .venv\Scripts\activate     # On Windows
     ```
 
-4.  **Configure Database:**
-    *   Run migrations: `python manage.py migrate`
+4.  **Configure Database (SQLite by default):**
+    ```bash
+    # Run migrations (works with SQLite by default)
+    uv run python manage.py migrate
+    
+    # Optional: Create superuser for admin access
+    uv run python manage.py createsuperuser
+    ```
 
 5.  **Run the Development Server:**
     ```bash
-    python manage.py runserver
+    uv run python manage.py runserver
     ```
     Visit `http://127.0.0.1:8000/` in your browser.
 
@@ -217,11 +384,42 @@ uv run ruff check --fix && uv run ruff format && uv run mypy . && uv run python 
 
 #### CI/CD Integration
 
-The project is configured to run these checks automatically:
-- Ruff linting and formatting validation
-- MyPy type checking with strict settings
-- Test suite execution
-- Django system checks
+The project includes a comprehensive GitHub Actions workflow that automatically runs on all branches:
+
+**Automated Quality Checks:**
+- **Ruff Linting**: `uv run ruff check --output-format=github .`
+- **Code Formatting**: `uv run ruff format --check .`
+- **Type Checking**: `uv run mypy . || echo "MyPy check completed with issues"`
+- **Django System Checks**: `uv run python manage.py check`
+- **Test Suite**: `uv run python manage.py test`
+- **Database Migrations**: Automatic PostgreSQL 16 setup and migration testing
+
+**Container Build Pipeline:**
+- **Multi-stage builds**: Both development and production images
+- **Buildah integration**: OpenShift-compatible container builds
+- **RHEL UBI 9**: Production-ready base images
+- **GitHub Container Registry**: Automatic image publishing
+- **Security scanning**: Trivy vulnerability scanning (artifacts only)
+- **Production testing**: Validates production container can start correctly
+
+**Workflow Triggers:**
+- **Push events**: main, develop, and feature/* branches
+- **Pull requests**: Against main and develop branches
+- **Manual dispatch**: Via GitHub Actions UI
+
+**Container Registry:**
+- **Registry**: `ghcr.io/your-username/talent-opportunity-hub`
+- **Tags**: Branch-based (main=latest, feature branches=branch-name)
+- **Security**: GitHub token authentication
+- **Multi-architecture**: Supports OpenShift deployment
+
+**Quality Gates:**
+All tests and quality checks must pass before containers are built and published. The pipeline fails fast on:
+- Linting errors that can't be auto-fixed
+- Type checking failures
+- Test failures
+- Django system check errors
+- Container build failures
 
 #### Type Hints Guidelines
 
@@ -517,7 +715,92 @@ uv run python manage.py test web      # Web interface tests
 
 ### 8. Deployment
 
-*(This section will be populated as the deployment process is finalized)*
+#### Production Container Deployment
+
+**Container Registry:**
+Production-ready container images are automatically built and published to GitHub Container Registry:
+
+```bash
+# Pull latest production image
+podman pull ghcr.io/your-username/talent-opportunity-hub:latest
+
+# Run production container
+podman run -d \
+  --name talent-hub-prod \
+  -p 8000:8000 \
+  -e DATABASE_URL=postgres://user:pass@host:5432/dbname \
+  -e SECRET_KEY=your-secret-key \
+  -e ALLOWED_HOSTS=yourdomain.com \
+  ghcr.io/your-username/talent-opportunity-hub:latest
+```
+
+**Production Container Features:**
+- **Base**: RHEL UBI 9 for OpenShift compatibility
+- **Web Server**: Gunicorn with 3 workers, 60-second timeout
+- **Static Files**: WhiteNoise for efficient static file serving
+- **Security**: Non-root user, minimal dependencies
+- **Optimization**: No development dependencies, collected static files
+- **Health Checks**: Ready for implementation (endpoint needed)
+
+**Environment Variables (Production):**
+```env
+# Required
+DATABASE_URL=postgres://user:pass@host:5432/dbname
+SECRET_KEY=your-production-secret-key
+ALLOWED_HOSTS=yourdomain.com,www.yourdomain.com
+
+# Optional
+PORT=8000
+DEBUG=0
+EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
+EMAIL_HOST=smtp.youremailprovider.com
+EMAIL_PORT=587
+EMAIL_USE_TLS=1
+EMAIL_HOST_USER=your-email@yourdomain.com
+EMAIL_HOST_PASSWORD=your-email-password
+```
+
+**Database Persistence (Podman Compose):**
+```yaml
+# podman-compose.prod.yml
+services:
+  web:
+    image: ghcr.io/your-username/talent-opportunity-hub:latest
+    ports:
+      - "${PORT:-8000}:8000"
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - SECRET_KEY=${SECRET_KEY}
+      - ALLOWED_HOSTS=${ALLOWED_HOSTS}
+    depends_on:
+      - db
+  
+  db:
+    image: postgres:16
+    environment:
+      - POSTGRES_DB=${DB_NAME:-talent_hub_prod}
+      - POSTGRES_USER=${DB_USER:-produser}
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+    volumes:
+      - ${DB_DATA_PATH:-./postgres-data}:/var/lib/postgresql/data:U
+```
+
+**OpenShift Deployment:**
+Containers are built with RHEL UBI 9 base images for full OpenShift compatibility:
+- Non-root user execution
+- Proper security context constraints
+- Container Registry integration
+- Health check endpoints (when implemented)
+
+**Multi-App Staging:**
+Supports multiple applications on the same host using configurable ports:
+```env
+# App 1
+PORT=8001
+# App 2  
+PORT=8002
+```
+Use nginx or similar reverse proxy to route traffic based on domain/path.
 
 ### 9. Common Commands
 

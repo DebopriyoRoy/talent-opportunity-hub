@@ -1,0 +1,83 @@
+{
+  "name": "Talent Opportunity Hub",
+  "dockerComposeFile": "./devcontainer-compose.yml",
+  "service": "django",
+  "workspaceFolder": "/app",
+
+  // Use Podman as the container runtime
+  "dockerPath": "podman",
+
+  // Configure VS Code for Django development
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "ms-python.debugpy",
+        "ms-python.pylint",
+        "charliermarsh.ruff",
+        "ms-python.mypy-type-checker",
+        "batisteo.vscode-django",
+        "redhat.vscode-yaml",
+        "ms-vscode.vscode-json",
+        "GitHub.vscode-pull-request-github",
+        "eamodio.gitlens"
+      ],
+      "settings": {
+        "python.defaultInterpreterPath": "/opt/app-root/bin/python",
+        "python.terminal.activateEnvironment": false,
+        "python.linting.enabled": true,
+        "python.linting.pylintEnabled": false,
+        "python.linting.ruffEnabled": true,
+        "python.formatting.provider": "none",
+        "[python]": {
+          "editor.defaultFormatter": "charliermarsh.ruff",
+          "editor.formatOnSave": true,
+          "editor.codeActionsOnSave": {
+            "source.fixAll.ruff": "explicit",
+            "source.organizeImports.ruff": "explicit"
+          }
+        },
+        "python.testing.pytestEnabled": true,
+        "python.testing.unittestEnabled": false,
+        "python.testing.pytestArgs": [
+          "."
+        ],
+        "files.exclude": {
+          "**/__pycache__": true,
+          "**/*.pyc": true,
+          ".pytest_cache": true,
+          ".ruff_cache": true,
+          ".mypy_cache": true
+        },
+        "terminal.integrated.defaultProfile.linux": "bash"
+      }
+    }
+  },
+
+  // Forward ports for Django development server and PostgreSQL
+  "forwardPorts": [8000, 5432],
+  "portsAttributes": {
+    "8000": {
+      "label": "Django Dev Server",
+      "onAutoForward": "notify"
+    },
+    "5432": {
+      "label": "PostgreSQL Database"
+    }
+  },
+
+  // Post-create commands to set up the development environment
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+
+  // Mount the workspace and preserve command history
+  "mounts": [
+    "source=talent-hub-vscode-server,target=/home/developer/.vscode-server,type=volume",
+    "source=talent-hub-bash-history,target=/home/developer/commandhistory,type=volume"
+  ],
+
+  // Set container user
+  "remoteUser": "developer",
+
+  // Features - git is already installed in the Containerfile
+  // "features": {}
+}
