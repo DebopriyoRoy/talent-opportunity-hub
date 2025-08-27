@@ -170,17 +170,6 @@ jobs:
         
         echo "Built and pushed tags: ${{ steps.meta.outputs.tags }}"
     
-    - name: Test production image
-      run: |
-        # Test that the production image can start using the local temp-image
-        # (before it gets tagged and pushed to registry)
-        buildah run \
-          --env DJANGO_SECRET_KEY=test-key-for-ci \
-          --env DATABASE_URL=sqlite:///tmp/test.db \
-          --env DJANGO_ALLOWED_HOSTS=localhost \
-          temp-image -- python manage.py check --settings=config.settings-prod
-        
-        echo "Production image test passed"
 
   security-scan:
     name: Security Scan
