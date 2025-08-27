@@ -106,16 +106,19 @@ jobs:
     - name: Extract metadata
       id: meta
       run: |
+        # Convert repository name to lowercase for container registry
+        IMAGE_NAME_LOWER=$(echo "${{ env.IMAGE_NAME }}" | tr '[:upper:]' '[:lower:]')
+        
         # Generate tags based on branch/PR
         if [[ "${{ github.ref_type }}" == "branch" ]]; then
           if [[ "${{ github.ref_name }}" == "main" ]]; then
-            TAGS="${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest,${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}"
+            TAGS="${{ env.REGISTRY }}/${IMAGE_NAME_LOWER}:latest,${{ env.REGISTRY }}/${IMAGE_NAME_LOWER}:${{ github.sha }}"
           else
             CLEAN_BRANCH=$(echo "${{ github.ref_name }}" | sed 's/[^a-zA-Z0-9._-]/-/g' | tr '[:upper:]' '[:lower:]')
-            TAGS="${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${CLEAN_BRANCH},${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}"
+            TAGS="${{ env.REGISTRY }}/${IMAGE_NAME_LOWER}:${CLEAN_BRANCH},${{ env.REGISTRY }}/${IMAGE_NAME_LOWER}:${{ github.sha }}"
           fi
         else
-          TAGS="${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:pr-${{ github.event.number }}"
+          TAGS="${{ env.REGISTRY }}/${IMAGE_NAME_LOWER}:pr-${{ github.event.number }}"
         fi
         
         echo "tags=${TAGS}" >> $GITHUB_OUTPUT
