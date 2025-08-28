@@ -133,6 +133,13 @@ jobs:
     if: github.event_name != 'pull_request'
     
     steps:
+    - name: Log in to Container Registry
+      uses: docker/login-action@v3
+      with:
+        registry: ${{ env.REGISTRY }}
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+    
     - name: Run Trivy vulnerability scanner
       run: |
         # Convert repository name to lowercase for container registry
@@ -141,5 +148,7 @@ jobs:
         
         echo "Scanning image: $IMAGE_REF"
         docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+          -e TRIVY_USERNAME=${{ github.actor }} \
+          -e TRIVY_PASSWORD=${{ secrets.GITHUB_TOKEN }} \
           aquasec/trivy:latest image --format table "$IMAGE_REF"
     
