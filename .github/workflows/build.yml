@@ -134,9 +134,12 @@ jobs:
     
     steps:
     - name: Run Trivy vulnerability scanner
-      uses: aquasecurity/trivy-action@master
-      with:
-        image-ref: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.ref_name }}
-        format: 'table'
-        output: 'trivy-results.txt'
+      run: |
+        # Convert repository name to lowercase for container registry
+        IMAGE_NAME_LOWER=$(echo "${{ env.IMAGE_NAME }}" | tr '[:upper:]' '[:lower:]')
+        IMAGE_REF="${{ env.REGISTRY }}/${IMAGE_NAME_LOWER}:${{ github.ref_name }}"
+        
+        echo "Scanning image: $IMAGE_REF"
+        docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+          aquasec/trivy:latest image --format table "$IMAGE_REF"
     
