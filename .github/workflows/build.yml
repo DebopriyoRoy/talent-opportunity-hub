@@ -45,131 +45,86 @@ jobs:
         version: "latest"
     
     - name: Install dependencies
-      run: |
-        uv sync
+      run: uv sync
     
     - name: Run linting with Ruff
-      run: |
-        uv run ruff check --output-format=github .
+      run: uv run ruff check --output-format=github .
     
     - name: Check code formatting with Ruff
-      run: |
-        uv run ruff format --check .
+      run: uv run ruff format --check .
     
     - name: Run type checking with MyPy
-      run: |
-        uv run mypy . || echo "MyPy check completed with issues"
+      run: uv run mypy . || echo "MyPy check completed with issues"
     
     - name: Run Django system checks
-      run: |
-        uv run python manage.py check
+      run: uv run python manage.py check
       env:
         DATABASE_URL: postgres://postgres:postgres@localhost:5432/test_talent_hub
     
     - name: Run migrations
-      run: |
-        uv run python manage.py migrate
+      run: uv run python manage.py migrate
       env:
         DATABASE_URL: postgres://postgres:postgres@localhost:5432/test_talent_hub
     
     - name: Run tests
-      run: |
-        uv run python manage.py test
+      run: uv run python manage.py test
       env:
         DATABASE_URL: postgres://postgres:postgres@localhost:5432/test_talent_hub
 
   build:
-    name: Build Container Images
+    name: Build and Push Container
     runs-on: ubuntu-latest
     needs: test
     permissions:
       contents: read
       packages: write
     
-    outputs:
-      image-digest: ${{ steps.build.outputs.digest }}
-      image-tags: ${{ steps.meta.outputs.tags }}
-    
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
     
-    - name: Install Buildah
-      run: |
-        sudo apt-get update
-        sudo apt-get install -y buildah
-    
     - name: Log in to Container Registry
-      run: |
-        echo ${{ secrets.GITHUB_TOKEN }} | buildah login -u ${{ github.actor }} --password-stdin ${{ env.REGISTRY }}
+      uses: docker/login-action@v3
+      with:
+        registry: ${{ env.REGISTRY }}
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
     
-    - name: Extract metadata
+    - name: Extract metadata (tags, labels)
       id: meta
-      run: |
-        # Convert repository name to lowercase for container registry
-        IMAGE_NAME_LOWER=$(echo "${{ env.IMAGE_NAME }}" | tr '[:upper:]' '[:lower:]')
-        
-        # Generate tags based on branch/PR
-        if [[ "${{ github.ref_type }}" == "branch" ]]; then
-          if [[ "${{ github.ref_name }}" == "main" ]]; then
-            TAGS="${{ env.REGISTRY }}/${IMAGE_NAME_LOWER}:latest,${{ env.REGISTRY }}/${IMAGE_NAME_LOWER}:${{ github.sha }}"
-          else
-            CLEAN_BRANCH=$(echo "${{ github.ref_name }}" | sed 's/[^a-zA-Z0-9._-]/-/g' | tr '[:upper:]' '[:lower:]')
-            TAGS="${{ env.REGISTRY }}/${IMAGE_NAME_LOWER}:${CLEAN_BRANCH},${{ env.REGISTRY }}/${IMAGE_NAME_LOWER}:${{ github.sha }}"
-          fi
-        else
-          TAGS="${{ env.REGISTRY }}/${IMAGE_NAME_LOWER}:pr-${{ github.event.number }}"
-        fi
-        
-        echo "tags=${TAGS}" >> $GITHUB_OUTPUT
-        
-        # Generate labels
-        LABELS="org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}"
-        LABELS="${LABELS},org.opencontainers.image.revision=${{ github.sha }}"
-        LABELS="${LABELS},org.opencontainers.image.created=$(date -u +'%Y-%m-%dT%H:%M:%SZ')"
-        LABELS="${LABELS},org.opencontainers.image.title=Talent Opportunity Hub"
-        LABELS="${LABELS},org.opencontainers.image.description=Connecting student talent with opportunities"
-        
-        echo "labels=${LABELS}" >> $GITHUB_OUTPUT
-    
-    - name: Build development image
-      run: |
-        buildah bud \
-          --target development \
-          --tag dev-image \
-          --file Containerfile \
-          .
-    
-    - name: Build production image
-      id: build
-      run: |
-        IFS=',' read -ra TAG_ARRAY <<< "${{ steps.meta.outputs.tags }}"
-        
-        # Build the production image
-        buildah bud \
-          --target production \
-          --file Containerfile \
-          --label "${{ steps.meta.outputs.labels }}" \
-          --tag temp-image \
-          .
-        
-        # Tag with all specified tags
-        for tag in "${TAG_ARRAY[@]}"; do
-          buildah tag temp-image "$tag"
-        done
-        
-        # Push all tags
-        for tag in "${TAG_ARRAY[@]}"; do
-          buildah push "$tag"
-        done
-        
-        # Get the digest of the main tag
-        MAIN_TAG="${TAG_ARRAY[0]}"
-        DIGEST=$(buildah inspect --format '{{.FromImageDigest}}' "$MAIN_TAG")
-        echo "digest=${DIGEST}" >> $GITHUB_OUTPUT
-        
-        echo "Built and pushed tags: ${{ steps.meta.outputs.tags }}"
-    
+      uses: docker/metadata-action@v5
+      with:
+        images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+        tags: |
+          type=ref,event=branch
+          type=ref,event=pr
+          type=sha
+          type=raw,value=latest,enable={{is_default_branch}}
+        flavor: |
+          latest=auto
+        labels: |
+          org.opencontainers.image.title=Talent Opportunity Hub
+          org.opencontainers.image.description=Connecting student talent with opportunities
+          io.openshift.expose-services=8000:http
+          io.k8s.display-name=Talent Hub
+
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v3
+
+    - name: Build and push production image
+      uses: docker/build-push-action@v5
+      with:
+        context: .
+        file: ./Containerfile
+        target: production
+        platforms: linux/amd64
+        push: ${{ github.event_name != 'pull_request' }}
+        tags: ${{ steps.meta.outputs.tags }}
+        labels: ${{ steps.meta.outputs.labels }}
+        cache-from: type=gha
+        cache-to: type=gha,mode=max
+        build-args: |
+          BUILDTIME=${{ fromJSON(steps.meta.outputs.json).labels['org.opencontainers.image.created'] }}
 
   security-scan:
     name: Security Scan
@@ -181,15 +136,9 @@ jobs:
     - name: Run Trivy vulnerability scanner
       uses: aquasecurity/trivy-action@master
       with:
-        image-ref: ${{ needs.build.outputs.image-tags }}
+        image-ref: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.ref_name }}
         format: 'table'
         output: 'trivy-results.txt'
-    
-    - name: Display scan results
-      if: always()
-      run: |
-        echo "Security scan results:"
-        cat trivy-results.txt || echo "No vulnerabilities found"
     
     - name: Upload scan results as artifact
       uses: actions/upload-artifact@v3
