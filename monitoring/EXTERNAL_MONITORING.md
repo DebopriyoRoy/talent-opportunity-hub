@@ -42,7 +42,7 @@ volumes:
 
 ## Environment Variables
 
-Add to your `.env.prod`:
+Add to your `.env`:
 
 ```bash
 # Application-specific ports for multi-app environment

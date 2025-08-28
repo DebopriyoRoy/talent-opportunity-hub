@@ -37,7 +37,7 @@ DEFAULT_REPOSITORY="${GITHUB_REPOSITORY:-cair-mun/talent-opportunity-hub}"
 DEFAULT_TAG="latest"
 
 # Environment file for production settings
-ENV_FILE=".env.prod"
+ENV_FILE=".env"
 
 # Parse command line arguments
 COMMAND=${1:-up}
@@ -186,7 +186,7 @@ case $COMMAND in
             # Run health check
             print_status "Running health check..."
             for i in {1..10}; do
-                if podman-compose -f podman-compose.prod.yml exec django curl -f http://localhost:8000/health/ >/dev/null 2>&1; then
+                if podman-compose -f podman-compose.prod.yml exec django curl -f http://localhost:${DJANGO_PORT:-8000}/health/ >/dev/null 2>&1; then
                     print_success "Application is healthy!"
                     break
                 fi
@@ -262,7 +262,7 @@ case $COMMAND in
         
     "health")
         print_status "Running application check..."
-        if podman-compose -f podman-compose.prod.yml exec django curl -f http://localhost:8000/ >/dev/null 2>&1; then
+        if podman-compose -f podman-compose.prod.yml exec django curl -f http://localhost:${DJANGO_PORT:-8000}/ >/dev/null 2>&1; then
             print_success "Application is responding!"
         else
             print_error "Application check failed!"
