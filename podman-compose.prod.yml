@@ -22,9 +22,9 @@ services:
     networks:
       - talent-hub-prod-network
     restart: unless-stopped
-    # Health check
+    # Health check  
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/health/"]
+      test: ["CMD", "curl", "-f", "http://localhost:${DJANGO_PORT}/health/"]
       interval: 30s
       timeout: 10s
       retries: 3
