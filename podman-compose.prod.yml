@@ -3,7 +3,7 @@ version: '3.8'
 services:
   django:
     # Pull production image from GitHub Container Registry
-    image: ghcr.io/${GITHUB_REPOSITORY:cair-mun/talent-opportunity-hub}:${IMAGE_TAG:-latest}
+    image: ghcr.io/${GITHUB_REPOSITORY:-cair-mun/talent-opportunity-hub}:${IMAGE_TAG:-latest}
     ports:
       - "${DJANGO_PORT:-8000}:${DJANGO_PORT:-8000}"
     volumes:

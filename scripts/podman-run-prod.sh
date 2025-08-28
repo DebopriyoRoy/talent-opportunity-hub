@@ -131,14 +131,12 @@ pull_image() {
     fi
 }
 
-# Function to cleanup on exit
-cleanup() {
-    if [[ "$COMMAND" == "up" ]] || [[ "$COMMAND" == "start" ]]; then
-        print_status "Cleaning up..."
-        podman-compose -f podman-compose.prod.yml down 2>/dev/null || true
-    fi
+# Function to cleanup on failure (not on successful completion)
+cleanup_on_failure() {
+    print_status "Cleaning up due to failure..."
+    podman-compose -f podman-compose.prod.yml down 2>/dev/null || true
+    exit 1
 }
-trap cleanup EXIT
 
 case $COMMAND in
     "pull")
@@ -213,12 +211,17 @@ case $COMMAND in
             echo "  ./scripts/podman-run-prod.sh pull      # Pull latest image"
             echo
             
-            # Follow logs
-            print_status "Following logs (Ctrl+C to stop)..."
-            podman-compose -f podman-compose.prod.yml logs -f
+            # Show initial logs and exit cleanly
+            print_status "Showing recent logs..."
+            podman-compose -f podman-compose.prod.yml logs --tail=20
+            echo
+            print_success "Production environment started successfully!"
+            echo
+            print_status "To follow logs: ./scripts/podman-run-prod.sh logs"
+            print_status "To stop services: ./scripts/podman-run-prod.sh down"
         else
             print_error "Failed to pull production image. Cannot start services."
-            exit 1
+            cleanup_on_failure
         fi
         ;;
         
