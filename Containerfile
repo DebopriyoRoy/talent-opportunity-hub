@@ -108,6 +108,9 @@ RUN uv sync --frozen --no-dev
 # Copy application code
 COPY --chown=1001:0 . .
 
+# Create logs directory for file logging
+RUN mkdir -p /app/logs && chown 1001:0 /app/logs
+
 # Collect static files
 RUN uv run python manage.py collectstatic --noinput --settings=config.settings-prod
 

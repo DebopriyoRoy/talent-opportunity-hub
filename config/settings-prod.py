@@ -3,6 +3,7 @@ Production Django settings for Talent Opportunity Hub.
 Optimized for container deployment on OpenShift.
 """
 
+import os
 from pathlib import Path
 
 from decouple import Csv, config
@@ -159,6 +160,34 @@ SESSION_COOKIE_SECURE = config("SESSION_COOKIE_SECURE", default=not DEBUG, cast=
 CSRF_COOKIE_SECURE = config("CSRF_COOKIE_SECURE", default=not DEBUG, cast=bool)
 
 # Logging configuration
+
+# Check if logs directory exists (for file logging)
+LOGS_DIR = "/app/logs"
+FILE_LOGGING_AVAILABLE = os.path.exists(LOGS_DIR) and os.access(LOGS_DIR, os.W_OK)
+
+# Base handlers - console is always available
+LOGGING_HANDLERS = {
+    "console": {
+        "class": "logging.StreamHandler",
+        "formatter": "verbose",
+    },
+}
+
+# Add file handler only if logs directory is writable
+if FILE_LOGGING_AVAILABLE:
+    LOGGING_HANDLERS["file"] = {
+        "class": "logging.handlers.RotatingFileHandler",
+        "filename": "/app/logs/django.log",
+        "maxBytes": 1024 * 1024 * 50,  # 50MB
+        "backupCount": 5,
+        "formatter": "verbose",
+    }
+
+# Determine which handlers to use
+LOG_HANDLERS = ["console"]
+if FILE_LOGGING_AVAILABLE:
+    LOG_HANDLERS.append("file")
+
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
@@ -168,30 +197,18 @@ LOGGING = {
             "style": "{",
         },
     },
-    "handlers": {
-        "console": {
-            "class": "logging.StreamHandler",
-            "formatter": "verbose",
-        },
-        "file": {
-            "class": "logging.handlers.RotatingFileHandler",
-            "filename": "/app/logs/django.log",
-            "maxBytes": 1024 * 1024 * 50,  # 50MB
-            "backupCount": 5,
-            "formatter": "verbose",
-        },
-    },
+    "handlers": LOGGING_HANDLERS,
     "loggers": {
         "django": {
-            "handlers": ["console", "file"],
+            "handlers": LOG_HANDLERS,
             "level": config("DJANGO_LOG_LEVEL", default="INFO"),
         },
         "talent_opportunity_hub": {
-            "handlers": ["console", "file"],
+            "handlers": LOG_HANDLERS,
             "level": config("APP_LOG_LEVEL", default="INFO"),
         },
         "gunicorn": {
-            "handlers": ["console", "file"],
+            "handlers": LOG_HANDLERS,
             "level": "INFO",
         },
     },
