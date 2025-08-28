@@ -34,6 +34,7 @@ INSTALLED_APPS = [
     # Third-party apps
     "crispy_forms",
     "crispy_bootstrap5",
+    "django_prometheus",  # Prometheus metrics
     # Local apps
     "core",
     "api",
@@ -42,6 +43,7 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    "django_prometheus.middleware.PrometheusBeforeMiddleware",  # Prometheus metrics (first)
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",  # WhiteNoise for static files
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -50,6 +52,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "django_prometheus.middleware.PrometheusAfterMiddleware",  # Prometheus metrics (last)
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -170,15 +173,26 @@ LOGGING = {
             "class": "logging.StreamHandler",
             "formatter": "verbose",
         },
+        "file": {
+            "class": "logging.handlers.RotatingFileHandler",
+            "filename": "/app/logs/django.log",
+            "maxBytes": 1024*1024*50,  # 50MB
+            "backupCount": 5,
+            "formatter": "verbose",
+        },
     },
     "loggers": {
         "django": {
-            "handlers": ["console"],
+            "handlers": ["console", "file"],
             "level": config("DJANGO_LOG_LEVEL", default="INFO"),
         },
         "talent_opportunity_hub": {
-            "handlers": ["console"],
+            "handlers": ["console", "file"],
             "level": config("APP_LOG_LEVEL", default="INFO"),
+        },
+        "gunicorn": {
+            "handlers": ["console", "file"],
+            "level": "INFO",
         },
     },
 }

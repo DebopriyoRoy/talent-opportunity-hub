@@ -33,7 +33,7 @@ print_error() {
 
 # Default configuration
 DEFAULT_REGISTRY="ghcr.io"
-DEFAULT_REPOSITORY="${GITHUB_REPOSITORY:-yourusername/talent-opportunity-hub}"
+DEFAULT_REPOSITORY="${GITHUB_REPOSITORY:-cair-mun/talent-opportunity-hub}"
 DEFAULT_TAG="latest"
 
 # Environment file for production settings
@@ -199,9 +199,10 @@ case $COMMAND in
             print_success "Production environment is ready!"
             echo
             echo "📱 Services:"
-            echo "  🌐 Django:      http://localhost:8000"
-            echo "  🗄️  PostgreSQL:  localhost:5432"
-            echo "  🔴 Redis:       localhost:6379"
+            echo "  🌐 Django:      http://localhost:${DJANGO_PORT:-8000}"
+            echo "  🗄️  PostgreSQL:  Internal network only"
+            echo "  📊 Metrics:     http://localhost:${DJANGO_PORT:-8000}/metrics"
+            echo "  🔴 Redis:       localhost:6379 (if enabled)"
             echo "  🔧 Nginx:       http://localhost (if enabled)"
             echo
             echo "📋 Useful commands:"

@@ -6,6 +6,8 @@ services:
     image: ghcr.io/${GITHUB_REPOSITORY:cair-mun/talent-opportunity-hub}:${IMAGE_TAG:-latest}
     ports:
       - "${DJANGO_PORT:-8000}:${DJANGO_PORT:-8000}"
+    volumes:
+      - ${DJANGO_LOGS_PATH:-./logs/django}:/app/logs:U
     depends_on:
       - postgres
     environment:
@@ -37,6 +39,7 @@ services:
       - PGDATA=/var/lib/postgresql/data/pgdata
     volumes:
       - ${DB_DATA_PATH:-./postgres-data}:/var/lib/postgresql/data:U
+      - ${POSTGRES_LOGS_PATH:-./logs/postgres}:/var/log/postgresql:U
     # No ports exposed - only accessible within container network
     networks:
       - talent-hub-prod-network
@@ -47,6 +50,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+
 
   # Optional: Redis for production caching (commented out - uncomment if needed)
   # redis:
@@ -83,6 +87,7 @@ services:
 volumes:
   # Using host paths for production - no named volumes needed
   # postgres-prod-data: removed (using host path)
+  
   # Uncomment if using Redis
   # redis-prod-data:
   #   driver: local

@@ -1,0 +1,47 @@
+groups:
+  - name: django.rules
+    rules:
+      - alert: DjangoHighErrorRate
+        expr: rate(django_http_responses_total_by_status{status=~"5.."}[5m]) > 0.1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High error rate detected in Django application"
+          description: "Django application has error rate of {{ $value }} errors per second"
+
+      - alert: DjangoHighResponseTime
+        expr: django_http_request_duration_seconds{quantile="0.95"} > 2
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High response time detected in Django application"
+          description: "Django 95th percentile response time is {{ $value }}s"
+
+      - alert: DjangoHighMemoryUsage
+        expr: process_resident_memory_bytes / 1024 / 1024 > 500
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Django application using high memory"
+          description: "Django application memory usage is {{ $value }}MB"
+
+      - alert: DjangoDown
+        expr: up{job="django-app"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Django application is down"
+          description: "Django application has been down for more than 1 minute"
+
+      - alert: PostgresDown
+        expr: up{job="postgres-exporter"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "PostgreSQL is down"
+          description: "PostgreSQL database has been down for more than 1 minute"

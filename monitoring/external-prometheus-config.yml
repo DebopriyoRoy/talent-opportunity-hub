@@ -1,0 +1,54 @@
+# External Prometheus configuration for monitoring multiple Django applications
+# Place this in your external Prometheus server's configuration
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - "/etc/prometheus/rules/*.yml"
+
+scrape_configs:
+  # Talent Opportunity Hub Application
+  - job_name: 'talent-hub-django'
+    static_configs:
+      - targets: ['talent-hub-server:8000']  # Replace with actual server IP/hostname
+    metrics_path: '/metrics'
+    scrape_interval: 10s
+    scrape_timeout: 10s
+    labels:
+      application: 'talent-hub'
+      environment: 'production'
+
+  - job_name: 'talent-hub-postgres'
+    static_configs:
+      - targets: ['talent-hub-server:9187']  # PostgreSQL exporter port
+    scrape_interval: 15s
+    labels:
+      application: 'talent-hub'
+      environment: 'production'
+      service: 'database'
+
+  - job_name: 'talent-hub-system'
+    static_configs:
+      - targets: ['talent-hub-server:9100']  # Node exporter port
+    scrape_interval: 15s
+    labels:
+      application: 'talent-hub'
+      environment: 'production'
+      service: 'system'
+
+  # Other applications can be added here
+  # - job_name: 'other-django-app'
+  #   static_configs:
+  #     - targets: ['other-server:8001']
+  #   metrics_path: '/metrics'
+  #   labels:
+  #     application: 'other-app'
+  #     environment: 'production'
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+          - alertmanager:9093

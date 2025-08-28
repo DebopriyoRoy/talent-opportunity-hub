@@ -242,3 +242,5 @@ CONTAINERS.MD
 
 # Wait until using openshift
 deploy.yml
+
+podman-compose.prod-external-monitoring.yml
