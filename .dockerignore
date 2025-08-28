@@ -1,0 +1,81 @@
+# Python virtual environments (container creates its own)
+.venv/
+venv/
+env/
+
+# Python cache and build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Testing and coverage
+.coverage
+.pytest_cache/
+htmlcov/
+.tox/
+.nox/
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Git
+.git/
+.gitignore
+
+# Documentation
+*.md
+!README.md
+
+# Environment files (use container environment instead)
+.env
+.env.local
+.env.prod
+
+# Logs
+*.log
+
+# Database files (container uses PostgreSQL)
+*.sqlite3
+db.sqlite3
+
+# Static files (collected during build)
+staticfiles/
+media/
+
+# Node modules (if any)
+node_modules/
+
+# Container and deployment files  
+podman-compose*.yml
+.dockerignore
+scripts/
