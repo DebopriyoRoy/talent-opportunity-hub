@@ -176,7 +176,7 @@ LOGGING = {
         "file": {
             "class": "logging.handlers.RotatingFileHandler",
             "filename": "/app/logs/django.log",
-            "maxBytes": 1024*1024*50,  # 50MB
+            "maxBytes": 1024 * 1024 * 50,  # 50MB
             "backupCount": 5,
             "formatter": "verbose",
         },
