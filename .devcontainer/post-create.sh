@@ -1,12 +1,13 @@
 #!/bin/bash
 
 # Post-create script for VS Code Dev Container setup
+sudo chown -R vscode:vscode /app
 
 echo "🚀 Setting up Talent Opportunity Hub development environment..."
 
 # Ensure proper permissions
-sudo chown -R developer:root /app
-sudo chmod -R g+w /app
+chown -R developer:root /app
+chmod -R g+w /app
 
 # Install/update Python dependencies
 echo "📦 Installing Python dependencies..."
