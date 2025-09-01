@@ -5,6 +5,7 @@ Optimized for container deployment on OpenShift.
 
 import os
 from pathlib import Path
+from typing import Any
 
 from decouple import Csv, config
 
@@ -166,7 +167,7 @@ LOGS_DIR = "/app/logs"
 FILE_LOGGING_AVAILABLE = os.path.exists(LOGS_DIR) and os.access(LOGS_DIR, os.W_OK)
 
 # Base handlers - console is always available
-LOGGING_HANDLERS = {
+LOGGING_HANDLERS: dict[str, dict[str, Any]] = {
     "console": {
         "class": "logging.StreamHandler",
         "formatter": "verbose",

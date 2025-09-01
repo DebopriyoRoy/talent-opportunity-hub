@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify your Talent Opportunity Hub account</title>
+    <style>
+        :root {
+            --mun-red: #862633;
+            --mun-navy: #1a252f;
+            --mun-gold: #D4AF37;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f8f9fa;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header {
+            background: linear-gradient(135deg, var(--mun-navy) 0%, var(--mun-red) 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+        
+        .header .university {
+            font-size: 0.9rem;
+            color: var(--mun-gold);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .content {
+            padding: 2rem;
+        }
+        
+        .welcome {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            color: var(--mun-navy);
+        }
+        
+        .verify-button {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--mun-red) 0%, #a0293a 100%);
+            color: white;
+            text-decoration: none;
+            padding: 1rem 2rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin: 1.5rem 0;
+            box-shadow: 0 4px 12px rgba(134, 38, 51, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .verify-button:hover {
+            background: linear-gradient(135deg, #a0293a 0%, var(--mun-red) 100%);
+            text-decoration: none;
+            color: white;
+        }
+        
+        .alternative-link {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            padding: 1rem;
+            margin: 1rem 0;
+            word-break: break-all;
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+        
+        .footer {
+            background-color: var(--mun-navy);
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+        
+        .footer a {
+            color: var(--mun-gold);
+            text-decoration: none;
+        }
+        
+        .expiry-warning {
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 4px;
+            padding: 1rem;
+            margin: 1rem 0;
+            color: #856404;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                margin: 0;
+                border-radius: 0;
+            }
+            
+            .content {
+                padding: 1rem;
+            }
+            
+            .header {
+                padding: 1.5rem 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="university">Memorial University of Newfoundland</div>
+            <h1>Welcome to Talent Opportunity Hub</h1>
+        </div>
+        
+        <div class="content">
+            <div class="welcome">
+                Hello {{ user.first_name }},
+            </div>
+            
+            <p>
+                Thank you for registering with the Talent Opportunity Hub! We're excited to help you 
+                discover amazing opportunities that match your skills and career aspirations.
+            </p>
+            
+            <p>
+                To complete your registration and activate your account, please verify your email 
+                address by clicking the button below:
+            </p>
+            
+            <div style="text-align: center; margin: 2rem 0;">
+                <a href="{{ verification_url }}" class="verify-button">
+                    ✓ Verify Email Address
+                </a>
+            </div>
+            
+            <p>
+                If the button above doesn't work, you can copy and paste this link into your browser:
+            </p>
+            
+            <div class="alternative-link">
+                {{ verification_url }}
+            </div>
+            
+            <div class="expiry-warning">
+                <strong>⚠️ Important:</strong> This verification link will expire in 24 hours for security reasons. 
+                If you don't verify your email within this timeframe, you'll need to register again.
+            </div>
+            
+            <p>
+                Once your email is verified, you'll be able to:
+            </p>
+            
+            <ul>
+                <li>Build your comprehensive student profile</li>
+                <li>Discover opportunities matched to your skills</li>
+                <li>Connect with employers and research opportunities</li>
+                <li>Access exclusive Memorial University partnerships</li>
+            </ul>
+            
+            <p>
+                If you didn't create this account, you can safely ignore this email.
+            </p>
+            
+            <p>
+                Welcome to your future!<br>
+                <strong>The Talent Opportunity Hub Team</strong>
+            </p>
+        </div>
+        
+        <div class="footer">
+            <p>
+                © 2025 Memorial University of Newfoundland<br>
+                <a href="mailto:talenthub@mun.ca">talenthub@mun.ca</a>
+            </p>
+        </div>
+    </div>
+</body>
+</html>
