@@ -52,6 +52,9 @@ INSTALLED_APPS = [
     "utils",
 ]
 
+# Custom user model
+AUTH_USER_MODEL = "core.User"
+
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",

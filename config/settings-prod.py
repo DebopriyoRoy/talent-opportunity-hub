@@ -44,6 +44,9 @@ INSTALLED_APPS = [
     "utils",
 ]
 
+# Custom user model
+AUTH_USER_MODEL = "core.User"
+
 MIDDLEWARE = [
     "django_prometheus.middleware.PrometheusBeforeMiddleware",  # Prometheus metrics (first)
     "django.middleware.security.SecurityMiddleware",
