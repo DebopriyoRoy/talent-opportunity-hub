@@ -34,6 +34,11 @@ DEBUG = config("DJANGO_DEBUG", default=True, cast=bool)
 # Allow all hosts for development (including container access)
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", "0.0.0.0", "django"]
 
+# URL configuration
+URL_PREFIX = os.environ.get("URL_PREFIX", "").strip("/")
+if URL_PREFIX:
+    FORCE_SCRIPT_NAME = f"/{URL_PREFIX}"
+
 # Application definition
 INSTALLED_APPS = [
     "django.contrib.admin",
