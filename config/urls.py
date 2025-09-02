@@ -23,5 +23,6 @@ from core.views import health_check
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("health/", health_check, name="health_check"),
+    path("", include("web.urls")),
     path("", include("django_prometheus.urls")),  # Prometheus metrics at /metrics
 ]

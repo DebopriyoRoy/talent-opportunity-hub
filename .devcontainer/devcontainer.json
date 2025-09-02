@@ -3,10 +3,8 @@
   "dockerComposeFile": "./devcontainer-compose.yml",
   "service": "django",
   "workspaceFolder": "/app",
-
   // Use Podman as the container runtime
   "dockerPath": "podman",
-
   // Configure VS Code for Django development
   "customizations": {
     "vscode": {
@@ -20,7 +18,8 @@
         "redhat.vscode-yaml",
         "ms-vscode.vscode-json",
         "GitHub.vscode-pull-request-github",
-        "eamodio.gitlens"
+        "eamodio.gitlens",
+        "anthropic.claude-code"
       ],
       "settings": {
         "python.defaultInterpreterPath": "/opt/app-root/bin/python",
@@ -53,9 +52,11 @@
       }
     }
   },
-
   // Forward ports for Django development server and PostgreSQL
-  "forwardPorts": [8000, 5432],
+  "forwardPorts": [
+    8000,
+    5432
+  ],
   "portsAttributes": {
     "8000": {
       "label": "Django Dev Server",
@@ -65,19 +66,18 @@
       "label": "PostgreSQL Database"
     }
   },
-
   // Post-create commands to set up the development environment
   "postCreateCommand": "bash .devcontainer/post-create.sh",
-
   // Mount the workspace and preserve command history
   "mounts": [
     "source=talent-hub-vscode-server,target=/home/developer/.vscode-server,type=volume",
     "source=talent-hub-bash-history,target=/home/developer/commandhistory,type=volume"
   ],
-
   // Set container user
   "remoteUser": "developer",
-
   // Features - git is already installed in the Containerfile
   // "features": {}
+  "features": {
+    "ghcr.io/anthropics/devcontainer-features/claude-code:1.0": {}
+  }
 }

@@ -3,10 +3,10 @@ Core views for the Talent Opportunity Hub application.
 """
 
 from django.db import connection
-from django.http import JsonResponse
+from django.http import HttpRequest, JsonResponse
 
 
-def health_check(request):
+def health_check(request: HttpRequest) -> JsonResponse:
     """Simple health check endpoint for container monitoring."""
     try:
         # Test database connection
