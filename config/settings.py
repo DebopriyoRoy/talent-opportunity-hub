@@ -35,9 +35,34 @@ DEBUG = config("DJANGO_DEBUG", default=True, cast=bool)
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", "0.0.0.0", "django"]
 
 # URL configuration
-URL_PREFIX = os.environ.get("URL_PREFIX", "").strip("/")
+# Get URL prefix from environment
+URL_PREFIX = os.getenv("URL_PREFIX", "").strip("/")
+
+# Set ASGI prefix if not set (important for WebSockets/async views)
+asgi_path_prefix = os.getenv("ASGI_PATH_PREFIX", URL_PREFIX)
+os.environ["ASGI_PATH_PREFIX"] = asgi_path_prefix
+
+# Ensure URL_PREFIX starts with / if it exists
+if URL_PREFIX and not URL_PREFIX.startswith("/"):
+    URL_PREFIX = "/" + URL_PREFIX
+
+# Update static and media URLs with prefix
 if URL_PREFIX:
-    FORCE_SCRIPT_NAME = f"/{URL_PREFIX}"
+    STATIC_URL = f"{URL_PREFIX}/static/"
+    MEDIA_URL = f"{URL_PREFIX}/media/"
+
+    # Update login/logout redirects
+    LOGIN_URL = f"{URL_PREFIX}/login/"
+    LOGIN_REDIRECT_URL = f"{URL_PREFIX}/"
+    LOGOUT_REDIRECT_URL = f"{URL_PREFIX}/login"
+else:
+    # No prefix (development or different deployment)
+    STATIC_URL = "/static/"
+    MEDIA_URL = "/media/"
+    LOGIN_URL = "/login/"
+    LOGIN_REDIRECT_URL = "/"
+    LOGOUT_REDIRECT_URL = "/login/"
+
 
 # Application definition
 INSTALLED_APPS = [
@@ -153,13 +178,6 @@ TIME_ZONE = config("TIME_ZONE", default="America/St_Johns")  # Newfoundland time
 USE_I18N = True
 USE_TZ = True
 
-# Static files (CSS, JavaScript, Images)
-STATIC_URL = "/static/"
-STATIC_ROOT = BASE_DIR / "staticfiles"
-
-# Media files
-MEDIA_URL = "/media/"
-MEDIA_ROOT = BASE_DIR / "media"
 
 # Default primary key field type
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
@@ -196,8 +214,6 @@ else:
 
 DEFAULT_FROM_EMAIL = config("DEFAULT_FROM_EMAIL", default="noreply@dev.local")
 
-# Redirect to unified login after logout
-LOGOUT_REDIRECT_URL = "login"
 
 # Cache configuration (simple local memory cache for development)
 CACHES = {
