@@ -19,12 +19,16 @@ from django.contrib import admin
 from django.urls import include, path
 
 from core.views import health_check
+from web.views import RegisterLoginView
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("health/", health_check, name="health_check"),
-    # Minimal auth scaffolding: built-in auth views (login, logout, password reset)
+    # Override login to use custom form with clearer inactive message
+    path("accounts/login/", RegisterLoginView.as_view(), name="login"),
+    # Built-in auth views (logout, password reset, etc.)
     path("accounts/", include("django.contrib.auth.urls")),
-    path("", include("web.urls")),
+    # Include web URLs with namespace so `{% url 'web:...' %}` works
+    path("", include(("web.urls", "web"), namespace="web")),
     path("", include("django_prometheus.urls")),  # Prometheus metrics at /metrics
 ]

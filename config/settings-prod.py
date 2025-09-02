@@ -44,6 +44,12 @@ INSTALLED_APPS = [
     "utils",
 ]
 
+# Allow login via email or username
+AUTHENTICATION_BACKENDS = [
+    "core.auth_backends.EmailOrUsernameModelBackend",
+    "django.contrib.auth.backends.ModelBackend",
+]
+
 # Custom user model
 AUTH_USER_MODEL = "core.User"
 
