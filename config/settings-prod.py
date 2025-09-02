@@ -24,6 +24,14 @@ ALLOWED_HOSTS = config("DJANGO_ALLOWED_HOSTS", default="*", cast=Csv())
 # Trusted origins for CSRF (add your OpenShift routes)
 CSRF_TRUSTED_ORIGINS = config("DJANGO_CSRF_TRUSTED_ORIGINS", default="", cast=Csv())
 
+# URL configuration
+# Get URL prefix from environment
+URL_PREFIX = os.getenv("URL_PREFIX", "").strip("/")
+
+# Ensure URL_PREFIX starts with / if it exists
+if URL_PREFIX and not URL_PREFIX.startswith("/"):
+    URL_PREFIX = "/" + URL_PREFIX
+
 # Application definition
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -132,11 +140,15 @@ USE_I18N = True
 USE_TZ = True
 
 # Static files (CSS, JavaScript, Images) - Using WhiteNoise
-STATIC_URL = "/static/"
-STATIC_ROOT = BASE_DIR / "staticfiles"
+# Update static and media URLs with prefix
+if URL_PREFIX:
+    STATIC_URL = f"{URL_PREFIX}/static/"
+    MEDIA_URL = f"{URL_PREFIX}/media/"
+else:
+    STATIC_URL = "/static/"
+    MEDIA_URL = "/media/"
 
-# Media files
-MEDIA_URL = "/media/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_ROOT = BASE_DIR / "media"
 
 # WhiteNoise configuration for static files
@@ -152,8 +164,15 @@ STORAGES = {
 # Default primary key field type
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-# Redirect to unified login after logout
-LOGOUT_REDIRECT_URL = "login"
+# Login/logout URLs with prefix support
+if URL_PREFIX:
+    LOGIN_URL = f"{URL_PREFIX}/login/"
+    LOGIN_REDIRECT_URL = f"{URL_PREFIX}/"
+    LOGOUT_REDIRECT_URL = f"{URL_PREFIX}/login/"
+else:
+    LOGIN_URL = "/login/"
+    LOGIN_REDIRECT_URL = "/"
+    LOGOUT_REDIRECT_URL = "/login/"
 
 # Security settings for production
 SECURE_BROWSER_XSS_FILTER = True

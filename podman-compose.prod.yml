@@ -16,6 +16,7 @@ services:
       - DJANGO_DEBUG=0
       - DJANGO_SECRET_KEY=${DJANGO_SECRET_KEY:-change-me-in-production}
       - DJANGO_ALLOWED_HOSTS=${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1}
+      - URL_PREFIX=${URL_PREFIX:-}
       - PYTHONPATH=/app
       - PYTHONUNBUFFERED=1
       - PORT=${DJANGO_PORT:-8000}
