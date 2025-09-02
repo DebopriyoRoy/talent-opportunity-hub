@@ -27,7 +27,11 @@ class User(AbstractUser):
         default=Role.STUDENT,
         help_text="User role for application permissions.",
     )
-    terms_accepted_at = models.DateTimeField(null=True, blank=True, help_text="UTC timestamp when Terms & Privacy were accepted.")
+    terms_accepted_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        help_text="UTC timestamp when Terms & Privacy were accepted.",
+    )
 
     @property
     def is_student(self) -> bool:  # convenience helper
@@ -50,7 +54,9 @@ class EmailVerificationToken(models.Model):
     """One-time token for verifying a user's email address."""
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="email_tokens")
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="email_tokens"
+    )
     created_at = models.DateTimeField(default=timezone.now)
     used_at = models.DateTimeField(null=True, blank=True)
     expires_at = models.DateTimeField()

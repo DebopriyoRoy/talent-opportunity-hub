@@ -5,6 +5,7 @@ from typing import Any, cast
 from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import AuthenticationForm
+from django.contrib.auth.models import AbstractBaseUser
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.db.models import Q
@@ -13,9 +14,22 @@ User = get_user_model()
 
 
 class RegisterStudentForm(forms.Form):
-    email = forms.EmailField(label="MUN Email", widget=forms.EmailInput(attrs={"class": "form-control", "placeholder": "name@mun.ca"}))
-    password1 = forms.CharField(label="Password", strip=False, widget=forms.PasswordInput(attrs={"class": "form-control"}))
-    password2 = forms.CharField(label="Confirm Password", strip=False, widget=forms.PasswordInput(attrs={"class": "form-control"}))
+    email = forms.EmailField(
+        label="MUN Email",
+        widget=forms.EmailInput(
+            attrs={"class": "form-control", "placeholder": "name@mun.ca"}
+        ),
+    )
+    password1 = forms.CharField(
+        label="Password",
+        strip=False,
+        widget=forms.PasswordInput(attrs={"class": "form-control"}),
+    )
+    password2 = forms.CharField(
+        label="Confirm Password",
+        strip=False,
+        widget=forms.PasswordInput(attrs={"class": "form-control"}),
+    )
     agree_terms = forms.BooleanField(
         label="I agree to the terms and privacy policy",
         required=True,
@@ -26,7 +40,9 @@ class RegisterStudentForm(forms.Form):
         raw = cast(str, self.cleaned_data["email"])  # django-stubs: Any
         email = raw.lower().strip()
         if not email.endswith("@mun.ca"):
-            raise forms.ValidationError("Registration requires a valid @mun.ca email address.")
+            raise forms.ValidationError(
+                "Registration requires a valid @mun.ca email address."
+            )
         if User.objects.filter(email__iexact=email).exists():
             raise forms.ValidationError("An account with this email already exists.")
         return email
@@ -42,7 +58,9 @@ class RegisterStudentForm(forms.Form):
         if pwd1:
             try:
                 validate_password(pwd1)
-            except ValidationError as exc:  # pragma: no cover - simple mapping to form errors
+            except (
+                ValidationError
+            ) as exc:  # pragma: no cover - simple mapping to form errors
                 self.add_error("password1", exc)
         return cleaned
 
@@ -52,7 +70,7 @@ class LoginForm(AuthenticationForm):
     and supports username or email input.
     """
 
-    def confirm_login_allowed(self, user: Any) -> None:
+    def confirm_login_allowed(self, user: AbstractBaseUser) -> None:
         # Keep Django's default check but customize the message
         if getattr(user, "is_active", None) is False:
             raise forms.ValidationError(

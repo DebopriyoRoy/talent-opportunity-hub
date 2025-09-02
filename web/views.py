@@ -2,11 +2,13 @@ from __future__ import annotations
 
 import logging
 from datetime import timedelta
+from urllib.parse import quote
 
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.views import LoginView
 from django.core.mail import EmailMultiAlternatives
+from django.core.signing import BadSignature, SignatureExpired, TimestampSigner
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
 from django.template.loader import render_to_string
@@ -58,8 +60,11 @@ def register_student(request: HttpRequest) -> HttpResponse:
                 user=user,
                 expires_at=timezone.now() + timedelta(hours=24),
             )
+            # Generate a signed token for the URL (also enforce 24h max_age on verify)
+            signer = TimestampSigner()
+            signed_token = signer.sign(str(token.id))
             verification_url = request.build_absolute_uri(
-                reverse("web:verify_email", args=[str(token.id)])
+                reverse("web:verify_email_signed", args=[signed_token])
             )
 
             # Send HTML email via MailHog (configured in settings for containers)
@@ -72,35 +77,49 @@ def register_student(request: HttpRequest) -> HttpResponse:
             msg.attach_alternative(html_body, "text/html")
             msg.send(fail_silently=True)
 
-            messages.success(
-                request,
-                "Registration received. Please check your email to verify your account.",
-            )
-            return redirect("login")
+            # Redirect to a clean confirmation screen
+            return redirect(f"{reverse('web:check_email')}?email={quote(email)}")
     else:
         form = RegisterStudentForm()
 
     return render(request, "auth/register_student.html", {"form": form})
 
 
-def verify_email(request: HttpRequest, token: str) -> HttpResponse:
+def _activate_token_and_user(request: HttpRequest, token_id: str) -> HttpResponse:
     try:
-        ev = EmailVerificationToken.objects.select_related("user").get(pk=token)
+        ev = EmailVerificationToken.objects.select_related("user").get(pk=token_id)
     except EmailVerificationToken.DoesNotExist:
         messages.error(request, "Invalid or expired verification link.")
         return redirect("login")
-
     if ev.used_at or ev.is_expired:
         messages.error(request, "This verification link is no longer valid.")
         return redirect("login")
-
     user = ev.user
     user.is_active = True
     user.save(update_fields=["is_active"])
     ev.mark_used()
-
     messages.success(request, "Email verified. You can now log in.")
     return redirect("login")
+
+
+def verify_email(request: HttpRequest, token: str) -> HttpResponse:
+    # Legacy UUID-based route for compatibility
+    return _activate_token_and_user(request, token)
+
+
+def verify_email_signed(request: HttpRequest, token: str) -> HttpResponse:
+    signer = TimestampSigner()
+    try:
+        original = signer.unsign(token, max_age=24 * 3600)
+    except SignatureExpired:
+        messages.error(
+            request, "This verification link has expired. Please resend a new one."
+        )
+        return redirect("login")
+    except BadSignature:
+        messages.error(request, "Invalid verification link.")
+        return redirect("login")
+    return _activate_token_and_user(request, original)
 
 
 class RegisterLoginView(LoginView):
@@ -114,16 +133,16 @@ def resend_verification(request: HttpRequest) -> HttpResponse:
         if form.is_valid():
             email = form.cleaned_data["email"].lower().strip()
             user = (
-                User.objects.filter(email__iexact=email)
-                .only("id", "is_active")
-                .first()
+                User.objects.filter(email__iexact=email).only("id", "is_active").first()
             )
             if user and not user.is_active:
                 # Rate limit: allow one resend every 5 minutes
                 five_minutes_ago = timezone.now() - timedelta(minutes=5)
                 recent = (
                     EmailVerificationToken.objects.filter(
-                        user=user, used_at__isnull=True, created_at__gte=five_minutes_ago
+                        user=user,
+                        used_at__isnull=True,
+                        created_at__gte=five_minutes_ago,
                     )
                     .order_by("-created_at")
                     .first()
@@ -144,8 +163,10 @@ def resend_verification(request: HttpRequest) -> HttpResponse:
                     user=user,
                     expires_at=timezone.now() + timedelta(hours=24),
                 )
+                signer = TimestampSigner()
+                signed_token = signer.sign(str(token.id))
                 verification_url = request.build_absolute_uri(
-                    reverse("web:verify_email", args=[str(token.id)])
+                    reverse("web:verify_email_signed", args=[signed_token])
                 )
                 subject = "Verify your Talent Opportunity Hub account"
                 html_body = render_to_string(
@@ -156,16 +177,22 @@ def resend_verification(request: HttpRequest) -> HttpResponse:
                 msg.attach_alternative(html_body, "text/html")
                 try:
                     sent = msg.send(fail_silently=False)
-                    logger.info("Resent verification email to %s (sent=%s)", email, sent)
+                    logger.info(
+                        "Resent verification email to %s (sent=%s)", email, sent
+                    )
                 except Exception as exc:  # pragma: no cover - dev visibility only
-                    logger.exception("Error sending verification email to %s: %s", email, exc)
+                    logger.exception(
+                        "Error sending verification email to %s: %s", email, exc
+                    )
                     messages.error(
                         request,
                         "We couldn't send the verification email. Please ensure MailHog is running and try again.",
                     )
                     return redirect("login")
             elif user and user.is_active:
-                messages.info(request, "Your account is already verified. You can log in now.")
+                messages.info(
+                    request, "Your account is already verified. You can log in now."
+                )
                 return redirect("login")
 
             messages.success(
@@ -177,6 +204,11 @@ def resend_verification(request: HttpRequest) -> HttpResponse:
         form = ResendVerificationForm()
 
     return render(request, "auth/resend_verification.html", {"form": form})
+
+
+def check_email(request: HttpRequest) -> HttpResponse:
+    email = request.GET.get("email")
+    return render(request, "auth/check_email.html", {"email": email})
 
 
 def terms(request: HttpRequest) -> HttpResponse:

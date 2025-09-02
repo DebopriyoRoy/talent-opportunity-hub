@@ -8,7 +8,17 @@ urlpatterns = [
     path("", views.home, name="home"),
     path("register/student/", views.register_student, name="register_student"),
     path("verify/<uuid:token>/", views.verify_email, name="verify_email"),
-    path("accounts/resend-verification/", views.resend_verification, name="resend_verification"),
+    path(
+        "verify-email/<str:token>/",
+        views.verify_email_signed,
+        name="verify_email_signed",
+    ),
+    path(
+        "accounts/resend-verification/",
+        views.resend_verification,
+        name="resend_verification",
+    ),
+    path("check-email/", views.check_email, name="check_email"),
     path("terms/", views.terms, name="terms"),
     path("privacy/", views.privacy, name="privacy"),
 ]

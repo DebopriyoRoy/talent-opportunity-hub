@@ -1,10 +1,14 @@
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.backends import ModelBackend
 from django.db.models import Q
+from django.http import HttpRequest
+
+if TYPE_CHECKING:
+    from core.models import User as CoreUser
 
 
 class EmailOrUsernameModelBackend(ModelBackend):
@@ -12,14 +16,15 @@ class EmailOrUsernameModelBackend(ModelBackend):
 
     def authenticate(
         self,
-        request: Any,
+        request: HttpRequest | None,
         username: str | None = None,
         password: str | None = None,
-        **kwargs: Any,
-    ):
+        **kwargs: Any,  # noqa: ANN401 - Django backend contract requires Any here
+    ) -> "CoreUser | None":
         User = get_user_model()
-        if username is None:
-            username = kwargs.get(User.USERNAME_FIELD)
+        username = (username or kwargs.get(User.USERNAME_FIELD))
+        # password comes from explicit arg signature to match ModelBackend
+        # (it may also be present in kwargs when called by Django)
         if username is None or password is None:
             return None
 

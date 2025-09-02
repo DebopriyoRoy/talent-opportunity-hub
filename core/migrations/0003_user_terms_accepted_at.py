@@ -4,15 +4,18 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('core', '0002_emailverificationtoken'),
+        ("core", "0002_emailverificationtoken"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='user',
-            name='terms_accepted_at',
-            field=models.DateTimeField(blank=True, help_text='UTC timestamp when Terms & Privacy were accepted.', null=True),
+            model_name="user",
+            name="terms_accepted_at",
+            field=models.DateTimeField(
+                blank=True,
+                help_text="UTC timestamp when Terms & Privacy were accepted.",
+                null=True,
+            ),
         ),
     ]
