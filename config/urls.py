@@ -67,9 +67,9 @@ base_urlpatterns: list[URLPattern | URLResolver] = [
 
 # Apply URL prefix if configured
 urlpatterns: list[URLPattern | URLResolver]
-if hasattr(settings, 'URL_PREFIX') and settings.URL_PREFIX:
+if hasattr(settings, "URL_PREFIX") and settings.URL_PREFIX:
     # Strip leading slash for path() - it expects relative paths
-    prefix = settings.URL_PREFIX.lstrip('/')
+    prefix = settings.URL_PREFIX.lstrip("/")
     urlpatterns = [
         path(f"{prefix}/", include(base_urlpatterns)),
     ]
