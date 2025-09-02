@@ -5,6 +5,7 @@ Optimized for container deployment on OpenShift.
 
 import os
 from pathlib import Path
+from typing import Any
 
 from decouple import Csv, config
 
@@ -42,6 +43,15 @@ INSTALLED_APPS = [
     "web",
     "utils",
 ]
+
+# Allow login via email or username
+AUTHENTICATION_BACKENDS = [
+    "core.auth_backends.EmailOrUsernameModelBackend",
+    "django.contrib.auth.backends.ModelBackend",
+]
+
+# Custom user model
+AUTH_USER_MODEL = "core.User"
 
 MIDDLEWARE = [
     "django_prometheus.middleware.PrometheusBeforeMiddleware",  # Prometheus metrics (first)
@@ -142,6 +152,9 @@ STORAGES = {
 # Default primary key field type
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
+# Redirect to unified login after logout
+LOGOUT_REDIRECT_URL = "login"
+
 # Security settings for production
 SECURE_BROWSER_XSS_FILTER = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
@@ -166,7 +179,7 @@ LOGS_DIR = "/app/logs"
 FILE_LOGGING_AVAILABLE = os.path.exists(LOGS_DIR) and os.access(LOGS_DIR, os.W_OK)
 
 # Base handlers - console is always available
-LOGGING_HANDLERS = {
+LOGGING_HANDLERS: dict[str, dict[str, Any]] = {
     "console": {
         "class": "logging.StreamHandler",
         "formatter": "verbose",

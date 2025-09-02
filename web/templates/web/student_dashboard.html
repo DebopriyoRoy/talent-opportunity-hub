@@ -1,0 +1,46 @@
+{% extends "web/base.html" %}
+
+{% block title %}Student Dashboard - Talent Opportunity Hub{% endblock %}
+
+{% block content %}
+<section class="py-5" style="background-color: var(--mun-light-grey); min-height: 60vh;">
+  <div class="container">
+    <h2 class="font-display text-mun-navy mb-4">Student Dashboard</h2>
+    <div class="row g-3 mb-4">
+      {% for stat in stats %}
+      <div class="col-12 col-md-4">
+        <div class="card elegant-shadow border-0 h-100">
+          <div class="card-body">
+            <div class="text-muted small">{{ stat.label }}</div>
+            <div class="display-6 text-mun-navy">{{ stat.value }}</div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="row g-4">
+      <div class="col-12 col-lg-6">
+        <div class="card elegant-shadow border-0 h-100">
+          <div class="card-body">
+            <h5 class="font-display mb-3">Next Steps</h5>
+            <ul class="mb-0">
+              {% for step in next_steps %}
+              <li class="text-muted-elegant">{{ step }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-lg-6">
+        <div class="card elegant-shadow border-0 h-100">
+          <div class="card-body">
+            <h5 class="font-display mb-3">Recent Activity</h5>
+            <p class="text-muted-elegant mb-0">No recent activity yet.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

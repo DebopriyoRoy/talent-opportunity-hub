@@ -11,36 +11,36 @@
                 <!-- Header Text -->
                 <div class="text-center mb-5">
                     <div class="mb-4">
-                        <h2 class="text-mun-gold text-uppercase font-serif fs-4" style="letter-spacing: 3px; font-weight: 500;">
+                        <h2 class="text-mun-gold text-uppercase font-serif fs-5" style="letter-spacing: 3px; font-weight: 500;">
                             Memorial University of Newfoundland
                         </h2>
                     </div>
-                    <h1 class="display-5 font-serif mb-4 text-shadow" style="font-weight: 500; line-height: 1.2;">
+                    <h1 class="display-4 font-display mb-3" style="font-weight: 600; letter-spacing: -0.02em;">
                         Bridging Talent with Opportunity
-                        
                     </h1>
                     <div class="mx-auto" style="width: 4rem; height: 1px; background: linear-gradient(90deg, transparent, var(--mun-gold), transparent);"></div>
+                    <p class="mt-3 text-white-50 fs-5">Connecting MUN students with meaningful projects, internships, and careers.</p>
                 </div>
                 
                 <!-- Action Cards -->
                 <div class="row justify-content-center g-4">
                     <div class="col-lg-4 col-md-5">
-                        <div class="glass-effect rounded-4 p-3 text-center h-100 d-flex flex-column justify-content-between" style="min-height: 300px; transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);">
+                        <div class="elegant-card elegant-shadow bg-white rounded-4 p-5 text-center h-100 d-flex flex-column justify-content-between" style="min-height: 340px; border: 1px solid rgba(212,175,55,0.25);">
                             <div>
                                 <div class="mb-3">
-                                    <i class="bi bi-mortarboard text-mun-gold" style="font-size: 3rem; filter: drop-shadow(0 2px 10px rgba(212, 175, 55, 0.35));"></i>
+                                    <i class="bi bi-mortarboard text-mun-red" style="font-size: 3.25rem;"></i>
                                 </div>
-                                <h3 class="font-serif mb-2 fs-3" style="font-weight: 500; letter-spacing: -0.5px;">
+                                <h3 class="font-display mb-2 fs-3 text-mun-navy" style="font-weight: 600; letter-spacing: -0.5px;">
                                     Join the Platform
                                 </h3>
-                                <div class="mx-auto mb-3" style="width: 2rem; height: 1px; background: var(--mun-gold); opacity: 0.6;"></div>
-                                <p class="text-elegant opacity-85 fs-6 font-serif px-2" style="line-height: 1.6;">
+                                <div class="mx-auto mb-3" style="width: 2rem; height: 2px; background: var(--mun-gold); opacity: 0.8;"></div>
+                                <p class="text-muted-elegant fs-6 px-2" style="line-height: 1.7;">
                                     Create your distinguished profile and discover opportunities 
                                     curated for your unique talents.
                                 </p>
                             </div>
                             <div class="mt-3">
-                                <a href="#" class="btn btn-luxury px-4 py-2 fs-5">
+                                <a href="{% url 'web:register_student' %}" class="btn btn-mun-red px-5 py-3">
                                     <i class="bi bi-person-plus me-2"></i>Register Now
                                 </a>
                             </div>
@@ -48,22 +48,22 @@
                     </div>
                     
                     <div class="col-lg-4 col-md-5">
-                        <div class="glass-effect rounded-4 p-3 text-center h-100 d-flex flex-column justify-content-between" style="min-height: 300px; transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);">
+                        <div class="elegant-card elegant-shadow bg-white rounded-4 p-5 text-center h-100 d-flex flex-column justify-content-between" style="min-height: 340px; border: 1px solid rgba(212,175,55,0.25);">
                             <div>
                                 <div class="mb-3">
-                                    <i class="bi bi-shield-check text-mun-gold" style="font-size: 3rem; filter: drop-shadow(0 2px 10px rgba(212, 175, 55, 0.35));"></i>
+                                    <i class="bi bi-shield-check text-mun-navy" style="font-size: 3.25rem;"></i>
                                 </div>
-                                <h3 class="font-serif mb-2 fs-3" style="font-weight: 500; letter-spacing: -0.5px;">
+                                <h3 class="font-display mb-2 fs-3 text-mun-navy" style="font-weight: 600; letter-spacing: -0.5px;">
                                     Welcome Back
                                 </h3>
-                                <div class="mx-auto mb-3" style="width: 2rem; height: 1px; background: var(--mun-gold); opacity: 0.6;"></div>
-                                <p class="text-elegant opacity-85 fs-6 font-serif px-2" style="line-height: 1.6;">
+                                <div class="mx-auto mb-3" style="width: 2rem; height: 2px; background: var(--mun-gold); opacity: 0.8;"></div>
+                                <p class="text-muted-elegant fs-6 px-2" style="line-height: 1.7;">
                                     Access your exclusive dashboard and manage your 
                                     professional journey with sophisticated tools.
                                 </p>
                             </div>
                             <div class="mt-3">
-                                <a href="#" class="btn btn-luxury-outline px-4 py-2 fs-5">
+                                <a href="{% url 'login' %}" class="btn btn-outline-mun-red px-5 py-3">
                                     <i class="bi bi-arrow-right-circle me-2"></i>Login
                                 </a>
                             </div>
@@ -85,14 +85,15 @@
 
 
 <!-- How It Works -->
-<section class="section-spacing bg-white">
+<section class="section-spacing" style="background-color: var(--mun-light-grey);">
     <div class="container">
         <div class="row text-center mb-5">
             <div class="col-lg-8 mx-auto">
-                <h2 class="display-4 font-display text-mun-navy mb-5">
+                <h2 class="display-5 font-display text-mun-navy mb-3">
                     Intelligent Career Matching
                 </h2>
-                <p class="fs-4 text-muted-elegant">
+                <div class="mx-auto mb-4" style="width: 4rem; height: 2px; background: var(--mun-red);"></div>
+                <p class="fs-5 text-muted-elegant">
                     Our sophisticated platform uses advanced algorithms to create perfect matches 
                     between student aspirations and employer needs.
                 </p>
@@ -101,7 +102,7 @@
         
         <div class="row g-5 mt-5">
             <div class="col-lg-4">
-                <div class="elegant-card elegant-shadow h-100 bg-white p-5 text-center border-0">
+                <div class="elegant-card elegant-shadow h-100 bg-white p-5 text-center" style="border: 1px solid rgba(0,0,0,0.05);">
                     <div class="bg-mun-red bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-4" style="width: 120px; height: 120px;">
                         <i class="bi bi-person-workspace text-mun-red" style="font-size: 3rem;"></i>
                     </div>
@@ -114,7 +115,7 @@
             </div>
             
             <div class="col-lg-4">
-                <div class="elegant-card elegant-shadow h-100 bg-white p-5 text-center border-0">
+                <div class="elegant-card elegant-shadow h-100 bg-white p-5 text-center" style="border: 1px solid rgba(0,0,0,0.05);">
                     <div class="bg-mun-navy bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-4" style="width: 120px; height: 120px;">
                         <i class="bi bi-cpu text-mun-navy" style="font-size: 3rem;"></i>
                     </div>
@@ -127,7 +128,7 @@
             </div>
             
             <div class="col-lg-4">
-                <div class="elegant-card elegant-shadow h-100 bg-white p-5 text-center border-0">
+                <div class="elegant-card elegant-shadow h-100 bg-white p-5 text-center" style="border: 1px solid rgba(0,0,0,0.05);">
                     <div class="bg-mun-gold bg-opacity-20 rounded-circle d-inline-flex align-items-center justify-content-center mb-4" style="width: 120px; height: 120px;">
                         <i class="bi bi-trophy text-mun-gold" style="font-size: 3rem;"></i>
                     </div>

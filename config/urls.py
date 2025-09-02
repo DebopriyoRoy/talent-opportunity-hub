@@ -19,10 +19,46 @@ from django.contrib import admin
 from django.urls import include, path
 
 from core.views import health_check
+from web.views import (
+    RegisterLoginView,
+    RegisterLogoutView,
+    StudentPasswordResetCompleteView,
+    StudentPasswordResetConfirmView,
+    StudentPasswordResetDoneView,
+    StudentPasswordResetView,
+)
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("health/", health_check, name="health_check"),
-    path("", include("web.urls")),
+    # Unified login route (canonical)
+    path("login/", RegisterLoginView.as_view(), name="login"),
+    # Keep accounts/login working as an alias (no separate name)
+    path("accounts/login/", RegisterLoginView.as_view()),
+    # Custom logout with message, before including default auth URLs
+    path("accounts/logout/", RegisterLogoutView.as_view(), name="logout"),
+    # Built-in auth views (password reset, etc.)
+    path("accounts/", include("django.contrib.auth.urls")),
+    # Password reset flow (top-level paths)
+    path(
+        "password-reset/", StudentPasswordResetView.as_view(), name="web_password_reset"
+    ),
+    path(
+        "password-reset/done/",
+        StudentPasswordResetDoneView.as_view(),
+        name="web_password_reset_done",
+    ),
+    path(
+        "reset/<uidb64>/<token>/",
+        StudentPasswordResetConfirmView.as_view(),
+        name="web_password_reset_confirm",
+    ),
+    path(
+        "reset/done/",
+        StudentPasswordResetCompleteView.as_view(),
+        name="web_password_reset_complete",
+    ),
+    # Include web URLs with namespace so `{% url 'web:...' %}` works
+    path("", include(("web.urls", "web"), namespace="web")),
     path("", include("django_prometheus.urls")),  # Prometheus metrics at /metrics
 ]
