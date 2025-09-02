@@ -1,10 +1,10 @@
 from __future__ import annotations
 
-from typing import Any, cast
+from typing import Any, Iterable, cast
 
 from django import forms
 from django.contrib.auth import get_user_model
-from django.contrib.auth.forms import AuthenticationForm
+from django.contrib.auth.forms import AuthenticationForm, PasswordResetForm
 from django.contrib.auth.models import AbstractBaseUser
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
@@ -112,3 +112,16 @@ class ResendVerificationForm(forms.Form):
                 "Please enter your @mun.ca email address.", code="invalid_domain"
             )
         return email
+
+
+class PasswordResetStudentForm(PasswordResetForm):
+    """Password reset limited to active student users.
+
+    Does not disclose account existence; filters to active student users.
+    """
+
+    def get_users(self, email: str) -> Iterable[AbstractBaseUser]:  # type: ignore[override]
+        addr = email.lower().strip()
+        return User.objects.filter(
+            email__iexact=addr, is_active=True, role="student"
+        ).iterator()

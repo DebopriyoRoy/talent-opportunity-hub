@@ -7,19 +7,31 @@ from urllib.parse import quote
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.views import LoginView, LogoutView
+from django.contrib.auth.views import (
+    LoginView,
+    LogoutView,
+    PasswordResetCompleteView,
+    PasswordResetConfirmView,
+    PasswordResetDoneView,
+    PasswordResetView,
+)
 from django.core.mail import EmailMultiAlternatives
 from django.core.signing import BadSignature, SignatureExpired, TimestampSigner
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
 from django.template.loader import render_to_string
-from django.urls import reverse
+from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
 
 from core.models import EmailVerificationToken
 
-from .forms import LoginForm, RegisterStudentForm, ResendVerificationForm
+from .forms import (
+    LoginForm,
+    PasswordResetStudentForm,
+    RegisterStudentForm,
+    ResendVerificationForm,
+)
 
 
 def home(request: HttpRequest) -> HttpResponse:
@@ -286,3 +298,25 @@ def employer_dashboard(request: HttpRequest) -> HttpResponse:
         ],
     }
     return render(request, "web/employer_dashboard.html", context)
+
+
+class StudentPasswordResetView(PasswordResetView):
+    template_name = "registration/password_reset_form.html"
+    email_template_name = "registration/password_reset_email.txt"
+    html_email_template_name = "web/emails/password_reset_email.html"
+    subject_template_name = "registration/password_reset_subject.txt"
+    success_url = reverse_lazy("web_password_reset_done")
+    form_class = PasswordResetStudentForm
+
+
+class StudentPasswordResetDoneView(PasswordResetDoneView):
+    template_name = "registration/password_reset_done.html"
+
+
+class StudentPasswordResetConfirmView(PasswordResetConfirmView):
+    template_name = "registration/password_reset_confirm.html"
+    success_url = reverse_lazy("web_password_reset_complete")
+
+
+class StudentPasswordResetCompleteView(PasswordResetCompleteView):
+    template_name = "registration/password_reset_complete.html"
