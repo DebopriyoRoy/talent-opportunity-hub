@@ -27,6 +27,7 @@ class User(AbstractUser):
         default=Role.STUDENT,
         help_text="User role for application permissions.",
     )
+    terms_accepted_at = models.DateTimeField(null=True, blank=True, help_text="UTC timestamp when Terms & Privacy were accepted.")
 
     @property
     def is_student(self) -> bool:  # convenience helper

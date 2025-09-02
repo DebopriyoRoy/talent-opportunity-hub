@@ -48,6 +48,7 @@ def register_student(request: HttpRequest) -> HttpResponse:
                 email=email,
                 role="student",
                 is_active=False,
+                terms_accepted_at=timezone.now(),
             )
             user.set_password(form.cleaned_data["password1"])  # set hashed password
             user.save()
@@ -176,3 +177,11 @@ def resend_verification(request: HttpRequest) -> HttpResponse:
         form = ResendVerificationForm()
 
     return render(request, "auth/resend_verification.html", {"form": form})
+
+
+def terms(request: HttpRequest) -> HttpResponse:
+    return render(request, "web/terms.html")
+
+
+def privacy(request: HttpRequest) -> HttpResponse:
+    return render(request, "web/privacy.html")
