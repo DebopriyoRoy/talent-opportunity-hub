@@ -22,7 +22,7 @@ class EmailOrUsernameModelBackend(ModelBackend):
         **kwargs: Any,  # noqa: ANN401 - Django backend contract requires Any here
     ) -> "CoreUser | None":
         User = get_user_model()
-        username = (username or kwargs.get(User.USERNAME_FIELD))
+        username = username or kwargs.get(User.USERNAME_FIELD)
         # password comes from explicit arg signature to match ModelBackend
         # (it may also be present in kwargs when called by Django)
         if username is None or password is None:

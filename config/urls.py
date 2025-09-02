@@ -19,14 +19,18 @@ from django.contrib import admin
 from django.urls import include, path
 
 from core.views import health_check
-from web.views import RegisterLoginView
+from web.views import RegisterLoginView, RegisterLogoutView
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("health/", health_check, name="health_check"),
-    # Override login to use custom form with clearer inactive message
-    path("accounts/login/", RegisterLoginView.as_view(), name="login"),
-    # Built-in auth views (logout, password reset, etc.)
+    # Unified login route (canonical)
+    path("login/", RegisterLoginView.as_view(), name="login"),
+    # Keep accounts/login working as an alias (no separate name)
+    path("accounts/login/", RegisterLoginView.as_view()),
+    # Custom logout with message, before including default auth URLs
+    path("accounts/logout/", RegisterLogoutView.as_view(), name="logout"),
+    # Built-in auth views (password reset, etc.)
     path("accounts/", include("django.contrib.auth.urls")),
     # Include web URLs with namespace so `{% url 'web:...' %}` works
     path("", include(("web.urls", "web"), namespace="web")),

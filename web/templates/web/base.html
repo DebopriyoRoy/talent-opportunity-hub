@@ -248,6 +248,29 @@
                     <li class="nav-item">
                         <a class="nav-link fw-light text-white-50" href="#">Contact</a>
                     </li>
+
+                    {% if request.user.is_authenticated %}
+                    <li class="nav-item">
+                        {% if request.user.is_staff or request.user.role == 'admin' %}
+                            <a class="nav-link fw-light text-white" href="{% url 'admin:index' %}">Dashboard</a>
+                        {% elif request.user.role == 'employer' %}
+                            <a class="nav-link fw-light text-white" href="{% url 'web:employer_dashboard' %}">Dashboard</a>
+                        {% else %}
+                            <a class="nav-link fw-light text-white" href="{% url 'web:student_dashboard' %}">Dashboard</a>
+                        {% endif %}
+                    </li>
+                    {% comment %} Show Logout only on dashboard pages {% endcomment %}
+                    {% with url_name=request.resolver_match.url_name %}
+                      {% if url_name == 'student_dashboard' or url_name == 'employer_dashboard' %}
+                      <li class="nav-item">
+                          <form method="post" action="{% url 'logout' %}" class="d-inline">
+                              {% csrf_token %}
+                              <button type="submit" class="btn btn-link nav-link fw-light text-white-50 p-0" style="text-decoration: none;">Logout</button>
+                          </form>
+                      </li>
+                      {% endif %}
+                    {% endwith %}
+                    {% endif %}
                 </ul>
             </div>
         </div>

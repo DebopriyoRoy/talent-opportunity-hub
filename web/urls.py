@@ -21,4 +21,6 @@ urlpatterns = [
     path("check-email/", views.check_email, name="check_email"),
     path("terms/", views.terms, name="terms"),
     path("privacy/", views.privacy, name="privacy"),
+    path("student/dashboard/", views.student_dashboard, name="student_dashboard"),
+    path("employer/dashboard/", views.employer_dashboard, name="employer_dashboard"),
 ]

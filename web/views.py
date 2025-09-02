@@ -6,7 +6,8 @@ from urllib.parse import quote
 
 from django.contrib import messages
 from django.contrib.auth import get_user_model
-from django.contrib.auth.views import LoginView
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.views import LoginView, LogoutView
 from django.core.mail import EmailMultiAlternatives
 from django.core.signing import BadSignature, SignatureExpired, TimestampSigner
 from django.http import HttpRequest, HttpResponse
@@ -14,6 +15,7 @@ from django.shortcuts import redirect, render
 from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
+from django.views.decorators.cache import never_cache
 
 from core.models import EmailVerificationToken
 
@@ -126,6 +128,27 @@ class RegisterLoginView(LoginView):
     template_name = "registration/login.html"
     authentication_form = LoginForm
 
+    def get_success_url(self) -> str:
+        user = self.request.user
+        role = getattr(user, "role", None)
+        if getattr(user, "is_staff", False) or role == "admin":
+            return reverse("admin:index")
+        if role == "employer":
+            return reverse("web:employer_dashboard")
+        return reverse("web:student_dashboard")
+
+
+class RegisterLogoutView(LogoutView):
+    next_page = "login"
+
+    def dispatch(
+        self, request: HttpRequest, *args: object, **kwargs: object
+    ) -> HttpResponse:
+        messages.success(
+            request, "You have been logged out. Please sign in to continue."
+        )
+        return super().dispatch(request, *args, **kwargs)
+
 
 def resend_verification(request: HttpRequest) -> HttpResponse:
     if request.method == "POST":
@@ -217,3 +240,49 @@ def terms(request: HttpRequest) -> HttpResponse:
 
 def privacy(request: HttpRequest) -> HttpResponse:
     return render(request, "web/privacy.html")
+
+
+@login_required
+@never_cache
+def student_dashboard(request: HttpRequest) -> HttpResponse:
+    role = getattr(request.user, "role", None)
+    if getattr(request.user, "is_staff", False) or role == "admin":
+        return redirect("admin:index")
+    if role == "employer":
+        return redirect("web:employer_dashboard")
+    context = {
+        "stats": [
+            {"label": "Matches", "value": 0},
+            {"label": "Applications", "value": 0},
+            {"label": "Messages", "value": 0},
+        ],
+        "next_steps": [
+            "Complete your profile",
+            "Browse opportunities",
+            "Set your preferences",
+        ],
+    }
+    return render(request, "web/student_dashboard.html", context)
+
+
+@login_required
+@never_cache
+def employer_dashboard(request: HttpRequest) -> HttpResponse:
+    role = getattr(request.user, "role", None)
+    if getattr(request.user, "is_staff", False) or role == "admin":
+        return redirect("admin:index")
+    if role == "student":
+        return redirect("web:student_dashboard")
+    context = {
+        "stats": [
+            {"label": "Open Postings", "value": 0},
+            {"label": "Applicants", "value": 0},
+            {"label": "Messages", "value": 0},
+        ],
+        "next_steps": [
+            "Create your company profile",
+            "Post your first opportunity",
+            "Review applicants",
+        ],
+    }
+    return render(request, "web/employer_dashboard.html", context)

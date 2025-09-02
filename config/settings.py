@@ -191,6 +191,9 @@ else:
 
 DEFAULT_FROM_EMAIL = config("DEFAULT_FROM_EMAIL", default="noreply@dev.local")
 
+# Redirect to unified login after logout
+LOGOUT_REDIRECT_URL = "login"
+
 # Cache configuration (simple local memory cache for development)
 CACHES = {
     "default": {
