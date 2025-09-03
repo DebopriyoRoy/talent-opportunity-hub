@@ -263,6 +263,12 @@ case $COMMAND in
         print_success "Static files collected"
         ;;
         
+    "demo"|"populate")
+        print_status "Creating demo accounts..."
+        podman-compose -f podman-compose.prod.yml exec django uv run python manage.py populate_demo_data
+        print_success "Demo accounts setup completed"
+        ;;
+        
     "health")
         print_status "Running application check..."
         if podman-compose -f podman-compose.prod.yml exec django curl -f http://localhost:${DJANGO_PORT:-8000}/ >/dev/null 2>&1; then
@@ -318,6 +324,7 @@ case $COMMAND in
         echo "  bash              Open container bash shell"
         echo "  migrate           Run Django migrations"
         echo "  collectstatic     Collect static files"
+        echo "  demo, populate    Create demo accounts for testing"
         echo "  health            Run health check"
         echo "  ps, status        Show container status"
         echo "  clean             Clean up containers, volumes, and images"
@@ -331,6 +338,7 @@ case $COMMAND in
         echo "  $0 pull                            # Pull latest image"
         echo "  $0 pull v1.2.3                    # Pull specific tag"
         echo "  $0 logs django                     # Show Django service logs"
+        echo "  $0 demo                            # Create demo accounts"
         echo "  $0 login ghcr.io                   # Login to GitHub registry"
         echo
         echo "Environment:"

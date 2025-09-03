@@ -20,12 +20,19 @@ services:
       - PYTHONPATH=/app
       - PYTHONUNBUFFERED=1
       - PORT=${DJANGO_PORT:-8000}
+      - EMAIL_BACKEND=${EMAIL_BACKEND:-django.core.mail.backends.console.EmailBackend}
+      - EMAIL_HOST=${EMAIL_HOST:-}
+      - EMAIL_PORT=${EMAIL_PORT:-587}
+      - EMAIL_USE_TLS=${EMAIL_USE_TLS:-1}
+      - EMAIL_HOST_USER=${EMAIL_HOST_USER:-}
+      - EMAIL_HOST_PASSWORD=${EMAIL_HOST_PASSWORD:-}
+      - DEFAULT_FROM_EMAIL=${DEFAULT_FROM_EMAIL:-noreply@example.com}
     networks:
       - talent-hub-prod-network
     restart: unless-stopped
     # Health check  
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:${DJANGO_PORT}/health/"]
+      test: ["CMD", "curl", "-f", "http://localhost:${DJANGO_PORT}/${URL_PREFIX}/health/"]
       interval: 30s
       timeout: 10s
       retries: 3

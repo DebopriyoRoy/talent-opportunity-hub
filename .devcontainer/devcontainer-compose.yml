@@ -1,5 +1,7 @@
 version: '3.8'
 
+
+
 services:
   django:
     build: 
@@ -7,8 +9,8 @@ services:
       dockerfile: Containerfile
       target: development
     volumes:
-      # Mount source code for hot-reloading
-      - ..:/app:cached
+      # Mount source code with user namespace mapping
+      - ..:/app:U
       # Preserve command history
       - talent-hub-bash-history:/home/developer/commandhistory
       # Preserve VS Code server extensions
