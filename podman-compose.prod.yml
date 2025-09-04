@@ -32,7 +32,7 @@ services:
     restart: unless-stopped
     # Health check  
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:${DJANGO_PORT}/${URL_PREFIX}/health/"]
+      test: ["CMD", "sh", "-c", "curl -f http://localhost:${DJANGO_PORT}${URL_PREFIX:-}/health/"]
       interval: 30s
       timeout: 10s
       retries: 3

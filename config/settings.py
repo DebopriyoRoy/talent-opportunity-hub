@@ -258,6 +258,26 @@ LOGGING = {
             "level": config("APP_LOG_LEVEL", default="DEBUG"),
             "propagate": False,
         },
+        "utils": {
+            "handlers": ["console"],
+            "level": config("UTILS_LOG_LEVEL", default="DEBUG"),
+            "propagate": False,
+        },
+        "core": {
+            "handlers": ["console"],
+            "level": config("CORE_LOG_LEVEL", default="DEBUG"),
+            "propagate": False,
+        },
+        "web": {
+            "handlers": ["console"],
+            "level": config("WEB_LOG_LEVEL", default="DEBUG"),
+            "propagate": False,
+        },
+        "api": {
+            "handlers": ["console"],
+            "level": config("API_LOG_LEVEL", default="DEBUG"),
+            "propagate": False,
+        },
     },
 }
 
