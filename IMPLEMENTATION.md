@@ -306,3 +306,133 @@ uv run ruff check --fix
 - Automated test execution
 
 This implementation provides a robust, scalable foundation for both development and production deployment while maintaining consistency across environments.
+
+## Administrative Functions
+
+### Django Admin Interface
+
+The application uses Django's built-in admin interface for platform administration, with custom configuration to support the application's specific data models and workflows.
+
+#### Current User Admin Configuration
+
+The User admin is configured in `core/admin.py` with the following current implementation:
+
+```python
+@admin.register(User)
+class UserAdmin(DjangoUserAdmin):
+    # Extend base fieldsets with role field
+    base_fieldsets = DjangoUserAdmin.fieldsets or ()
+    fieldsets = tuple(base_fieldsets) + (("Role", {"fields": ("role",)}),)
+
+    list_display = (
+        "username",
+        "email", 
+        "first_name",
+        "last_name",
+        "role",
+        "is_staff",
+        "is_active",
+    )
+    # Extend base list_filter with role
+    base_list_filter = DjangoUserAdmin.list_filter or ()
+    list_filter = tuple(base_list_filter) + ("role",)
+```
+
+#### Known Issues and Limitations
+
+**Email Verification Status**
+- The system uses Django's built-in `is_active` field to track email verification
+- Users are created with `is_active=False` during registration
+- After email verification, `is_active=True` is set
+- **Issue**: Admin shows generic "Active" status, not clear this represents email verification
+- **Impact**: Administrators cannot easily identify unverified users
+
+**Missing Fields in Admin**
+- `terms_accepted_at` field exists in the User model but is not displayed in admin
+- **Issue**: No visibility into when users accepted terms and privacy policies
+- **Impact**: Cannot verify compliance or troubleshoot terms acceptance issues
+
+**Email Verification Token Management**
+- `EmailVerificationToken` model exists but is not registered in admin
+- **Issue**: No admin interface for viewing or managing verification tokens
+- **Impact**: Cannot debug email verification issues or check token status
+
+#### Required Improvements
+
+The following improvements are needed to support proper administrative functions:
+
+1. **Clear Verification Status Display**
+   - Add custom admin method to show "Email Verified" instead of generic "Active"
+   - Use boolean display (✓/✗) for visual clarity
+   - Add filtering by verification status
+
+2. **Terms Acceptance Visibility**
+   - Include `terms_accepted_at` in admin fieldsets and list display
+   - Add date hierarchy for terms acceptance
+   - Make field read-only (set automatically by system)
+
+3. **Verification Token Admin**
+   - Register `EmailVerificationToken` model in admin
+   - Show token status, expiration, and usage information
+   - Enable searching by user email/username
+   - Support debugging verification workflows
+
+4. **Enhanced Search and Filtering**
+   - Add search by username and email
+   - Filter by role, verification status, and terms acceptance
+   - Date-based filtering for registration and verification
+
+#### Email Verification Workflow
+
+The current email verification system operates as follows:
+
+1. **User Registration**
+   - User account created with `is_active=False`
+   - `EmailVerificationToken` generated with expiration
+   - Verification email sent via `EmailService`
+
+2. **Email Verification**
+   - User clicks verification link
+   - Token validated and marked as used
+   - User `is_active` set to `True`
+   - User can now log in
+
+3. **Admin Visibility**
+   - `is_active=False`: User has not verified email
+   - `is_active=True`: User has verified email and can access platform
+   - `terms_accepted_at`: Timestamp of terms acceptance during registration
+
+#### Administrative Workflows
+
+**Employer Approval Process** (Per REQ-ADMIN-001)
+- Employers register and verify email (standard process)
+- Additional approval workflow required before they can post opportunities
+- Admin interface needed to review and approve/reject employer accounts
+
+**User Account Management** (Per REQ-ADMIN-002)
+- View all user accounts with clear verification status
+- Deactivate accounts when necessary
+- Monitor registration and verification patterns
+
+**Platform Analytics** (Per REQ-ADMIN-003)
+- Track user registration and verification rates
+- Monitor email verification success/failure rates
+- Identify and resolve verification issues
+
+#### Security Considerations
+
+Administrative functions require proper authentication and authorization (AC-SEC-007):
+- Django admin requires staff privileges (`is_staff=True`)
+- Superuser privileges (`is_superuser=True`) for sensitive operations
+- Session security with proper timeout handling
+- Audit trail for administrative actions
+
+#### Technical Debt
+
+The current admin configuration represents technical debt that should be addressed:
+- **Priority High**: Email verification status clarity
+- **Priority Medium**: Terms acceptance visibility
+- **Priority Medium**: Verification token debugging interface
+- **Priority Low**: Enhanced search and filtering capabilities
+
+These improvements will support the administrative requirements outlined in the system requirements and ensure proper platform governance.
