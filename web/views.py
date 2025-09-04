@@ -15,16 +15,15 @@ from django.contrib.auth.views import (
     PasswordResetDoneView,
     PasswordResetView,
 )
-from django.core.mail import EmailMultiAlternatives
 from django.core.signing import BadSignature, SignatureExpired, TimestampSigner
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
-from django.template.loader import render_to_string
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
 
 from core.models import EmailVerificationToken
+from utils.email_service import EmailService
 
 from .forms import (
     LoginForm,
@@ -68,6 +67,7 @@ def register_student(request: HttpRequest) -> HttpResponse:
             )
             user.set_password(form.cleaned_data["password1"])  # set hashed password
             user.save()
+            logger.info(f"Created new student user: {username} ({email})")
 
             # Create a verification token valid for 24 hours
             token = EmailVerificationToken.objects.create(
@@ -80,16 +80,22 @@ def register_student(request: HttpRequest) -> HttpResponse:
             verification_url = request.build_absolute_uri(
                 reverse("web:verify_email_signed", args=[signed_token])
             )
+            logger.debug(f"Generated verification URL for {email}: {verification_url}")
 
-            # Send HTML email via MailHog (configured in settings for containers)
-            subject = "Verify your Talent Opportunity Hub account"
-            html_body = render_to_string(
-                "web/emails/verification_email.html",
-                {"user": user, "verification_url": verification_url},
+            # Send verification email using EmailService
+            email_sent = EmailService.send_verification_email(
+                email=email,
+                user=user,
+                verification_url=verification_url,
             )
-            msg = EmailMultiAlternatives(subject, html_body, to=[email])
-            msg.attach_alternative(html_body, "text/html")
-            msg.send(fail_silently=True)
+
+            if not email_sent:
+                user.delete()
+                form.add_error(
+                    None,
+                    "Failed to send verification email. Please try again or contact support.",
+                )
+                return render(request, "auth/register_student.html", {"form": form})
 
             # Redirect to a clean confirmation screen
             return redirect(f"{reverse('web:check_email')}?email={quote(email)}")
@@ -203,22 +209,14 @@ def resend_verification(request: HttpRequest) -> HttpResponse:
                 verification_url = request.build_absolute_uri(
                     reverse("web:verify_email_signed", args=[signed_token])
                 )
-                subject = "Verify your Talent Opportunity Hub account"
-                html_body = render_to_string(
-                    "web/emails/verification_email.html",
-                    {"user": user, "verification_url": verification_url},
+                # Resend verification email using EmailService
+                email_sent = EmailService.resend_verification_email(
+                    email=email,
+                    user=user,
+                    verification_url=verification_url,
                 )
-                msg = EmailMultiAlternatives(subject, html_body, to=[email])
-                msg.attach_alternative(html_body, "text/html")
-                try:
-                    sent = msg.send(fail_silently=False)
-                    logger.info(
-                        "Resent verification email to %s (sent=%s)", email, sent
-                    )
-                except Exception as exc:  # pragma: no cover - dev visibility only
-                    logger.exception(
-                        "Error sending verification email to %s: %s", email, exc
-                    )
+
+                if not email_sent:
                     messages.error(
                         request,
                         "We couldn't send the verification email. Please ensure MailHog is running and try again.",
