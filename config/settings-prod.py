@@ -239,6 +239,22 @@ LOGGING = {
             "handlers": LOG_HANDLERS,
             "level": config("APP_LOG_LEVEL", default="INFO"),
         },
+        "utils": {
+            "handlers": LOG_HANDLERS,
+            "level": config("UTILS_LOG_LEVEL", default="INFO"),
+        },
+        "core": {
+            "handlers": LOG_HANDLERS,
+            "level": config("CORE_LOG_LEVEL", default="INFO"),
+        },
+        "web": {
+            "handlers": LOG_HANDLERS,
+            "level": config("WEB_LOG_LEVEL", default="INFO"),
+        },
+        "api": {
+            "handlers": LOG_HANDLERS,
+            "level": config("API_LOG_LEVEL", default="INFO"),
+        },
         "gunicorn": {
             "handlers": LOG_HANDLERS,
             "level": "INFO",
