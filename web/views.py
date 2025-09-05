@@ -21,6 +21,7 @@ from django.shortcuts import redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_GET, require_http_methods
 
 from core.models import EmailVerificationToken
 from utils.email_service import EmailService
@@ -33,6 +34,7 @@ from .forms import (
 )
 
 
+@require_GET
 def home(request: HttpRequest) -> HttpResponse:
     return render(request, "web/home.html")
 
@@ -51,6 +53,7 @@ def _unique_username_from_email(email: str) -> str:
     return candidate
 
 
+@require_http_methods(["GET", "POST"])
 def register_student(request: HttpRequest) -> HttpResponse:
     if request.method == "POST":
         form = RegisterStudentForm(request.POST)
@@ -122,11 +125,13 @@ def _activate_token_and_user(request: HttpRequest, token_id: str) -> HttpRespons
     return redirect("login")
 
 
+@require_GET
 def verify_email(request: HttpRequest, token: str) -> HttpResponse:
     # Legacy UUID-based route for compatibility
     return _activate_token_and_user(request, token)
 
 
+@require_GET
 def verify_email_signed(request: HttpRequest, token: str) -> HttpResponse:
     signer = TimestampSigner()
     try:
@@ -157,6 +162,7 @@ class RegisterLoginView(LoginView):
 
 
 class RegisterLogoutView(LogoutView):
+    http_method_names = ["post"]
     next_page = "login"
 
     def dispatch(
@@ -168,6 +174,7 @@ class RegisterLogoutView(LogoutView):
         return super().dispatch(request, *args, **kwargs)
 
 
+@require_http_methods(["GET", "POST"])
 def resend_verification(request: HttpRequest) -> HttpResponse:
     if request.method == "POST":
         form = ResendVerificationForm(request.POST)
@@ -239,19 +246,23 @@ def resend_verification(request: HttpRequest) -> HttpResponse:
     return render(request, "auth/resend_verification.html", {"form": form})
 
 
+@require_GET
 def check_email(request: HttpRequest) -> HttpResponse:
     email = request.GET.get("email")
     return render(request, "auth/check_email.html", {"email": email})
 
 
+@require_GET
 def terms(request: HttpRequest) -> HttpResponse:
     return render(request, "web/terms.html")
 
 
+@require_GET
 def privacy(request: HttpRequest) -> HttpResponse:
     return render(request, "web/privacy.html")
 
 
+@require_GET
 @login_required
 @never_cache
 def student_dashboard(request: HttpRequest) -> HttpResponse:
