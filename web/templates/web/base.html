@@ -35,8 +35,19 @@
         .border-mun-red { border-color: var(--mun-red) !important; }
         .btn-mun-red { background-color: var(--mun-red); border-color: var(--mun-red); color: white; }
         .btn-mun-red:hover { background-color: var(--mun-dark-red); border-color: var(--mun-dark-red); color: white; }
-        .btn-outline-mun-red { color: var(--mun-red); border-color: var(--mun-red); }
-        .btn-outline-mun-red:hover { background-color: var(--mun-red); border-color: var(--mun-red); color: white; }
+        .btn-outline-mun-red {
+            color: var(--mun-red);
+            border-color: var(--mun-red);
+            background-color: rgba(134, 38, 51, 0.06); /* subtle red tint for contrast on white cards */
+        }
+        .btn-outline-mun-red:hover {
+            background-color: var(--mun-red);
+            border-color: var(--mun-red);
+            color: white;
+        }
+        .btn-outline-mun-red:focus, .btn-outline-mun-red:active {
+            box-shadow: 0 0 0 0.25rem rgba(212, 175, 55, 0.25); /* gold focus ring */
+        }
         
         @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap');
         
@@ -165,11 +176,53 @@
             color: white;
             box-shadow: 0 0.5rem 2rem rgba(255, 255, 255, 0.1);
         }
+
+        /* Footer styling */
+        .footer {
+            background: linear-gradient(180deg, var(--mun-navy) 0%, #0e1420 100%);
+        }
+        .footer .footer-heading {
+            font-family: 'Playfair Display', serif;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+        }
+        .footer .footer-link {
+            color: rgba(255,255,255,0.75);
+            text-decoration: none;
+        }
+        .footer .footer-link:hover {
+            color: var(--mun-gold);
+        }
+        .footer .gold-divider {
+            width: 3rem;
+            height: 2px;
+            background: var(--mun-gold);
+            opacity: 0.8;
+        }
+        .social-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(255,255,255,0.2);
+            color: rgba(255,255,255,0.8);
+            transition: all 0.2s ease;
+        }
+        .social-btn:hover {
+            background: rgba(212, 175, 55, 0.12);
+            color: var(--mun-gold);
+            border-color: var(--mun-gold);
+            transform: translateY(-1px);
+        }
     </style>
     
     {% block extra_css %}{% endblock %}
 </head>
 <body>
+    <!-- Top accent bar in MUN red -->
+    <div class="w-100 bg-mun-red" style="height: 4px;"></div>
     <nav class="navbar navbar-expand-lg navbar-dark bg-mun-navy elegant-shadow">
         <div class="container">
             <a class="navbar-brand" href="{% url 'web:home' %}">
@@ -195,6 +248,29 @@
                     <li class="nav-item">
                         <a class="nav-link fw-light text-white-50" href="#">Contact</a>
                     </li>
+
+                    {% if request.user.is_authenticated %}
+                    <li class="nav-item">
+                        {% if request.user.is_staff or request.user.role == 'admin' %}
+                            <a class="nav-link fw-light text-white" href="{% url 'admin:index' %}">Dashboard</a>
+                        {% elif request.user.role == 'employer' %}
+                            <a class="nav-link fw-light text-white" href="{% url 'web:employer_dashboard' %}">Dashboard</a>
+                        {% else %}
+                            <a class="nav-link fw-light text-white" href="{% url 'web:student_dashboard' %}">Dashboard</a>
+                        {% endif %}
+                    </li>
+                    {% comment %} Show Logout only on dashboard pages {% endcomment %}
+                    {% with url_name=request.resolver_match.url_name %}
+                      {% if url_name == 'student_dashboard' or url_name == 'employer_dashboard' %}
+                      <li class="nav-item">
+                          <form method="post" action="{% url 'logout' %}" class="d-inline">
+                              {% csrf_token %}
+                              <button type="submit" class="btn btn-link nav-link fw-light text-white-50 p-0" style="text-decoration: none;">Logout</button>
+                          </form>
+                      </li>
+                      {% endif %}
+                    {% endwith %}
+                    {% endif %}
                 </ul>
             </div>
         </div>
@@ -204,40 +280,58 @@
         {% block content %}{% endblock %}
     </main>
 
-    <footer class="bg-mun-navy text-white py-4 mt-5">
+    <footer class="footer text-white pt-5 mt-5">
         <div class="container">
-            <div class="row gy-3">
-                <div class="col-lg-6">
-                    <h5 class="text-mun-gold mb-3 fw-semibold">Talent Opportunity Hub</h5>
-                    <p class="fs-6 text-white-50 mb-3">
-                        Connecting Memorial University students with industry opportunities through intelligent matching.
+            <div class="row gy-4">
+                <div class="col-12 col-lg-4">
+                    <h5 class="footer-heading text-mun-gold mb-2">Talent Opportunity Hub</h5>
+                    <div class="gold-divider mb-3"></div>
+                    <p class="mb-3 text-white-50">
+                        Bridging Memorial University students with impactful projects, internships, and careers through intelligent matching.
                     </p>
-                </div>
-                <div class="col-lg-6 text-lg-end">
-                    <div class="mb-3">
-                        <p class="fs-6 mb-2 fw-light">
-                            <i class="bi bi-geo-alt me-2 text-mun-gold"></i>
-                            Memorial University of Newfoundland
-                        </p>
-                        <p class="fs-6 mb-0 fw-light">
-                            <i class="bi bi-envelope me-2 text-mun-gold"></i>
-                            <a href="mailto:talenthub@mun.ca" class="text-white text-decoration-none">talenthub@mun.ca</a>
-                        </p>
+                    <div class="d-flex gap-2">
+                        <a class="social-btn" href="#" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
+                        <a class="social-btn" href="#" aria-label="Twitter"><i class="bi bi-twitter-x"></i></a>
+                        <a class="social-btn" href="#" aria-label="GitHub"><i class="bi bi-github"></i></a>
                     </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <h6 class="text-uppercase text-white-50 mb-2 small">Quick Links</h6>
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2"><a class="footer-link" href="{% url 'web:home' %}">Home</a></li>
+                        <li class="mb-2"><a class="footer-link" href="#">Opportunities</a></li>
+                        <li class="mb-2"><a class="footer-link" href="#">For Students</a></li>
+                        <li class="mb-2"><a class="footer-link" href="#">For Employers</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <h6 class="text-uppercase text-white-50 mb-2 small">Resources</h6>
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2"><a class="footer-link" href="#">About</a></li>
+                        <li class="mb-2"><a class="footer-link" href="#">Privacy Policy</a></li>
+                        <li class="mb-2"><a class="footer-link" href="#">Terms of Service</a></li>
+                        <li class="mb-2"><a class="footer-link" href="#">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="col-12 col-lg-2">
+                    <h6 class="text-uppercase text-white-50 mb-2 small">Contact</h6>
+                    <p class="mb-2 small">
+                        <i class="bi bi-geo-alt me-2 text-mun-gold"></i>
+                        Memorial University of Newfoundland
+                    </p>
+                    <p class="mb-0 small">
+                        <i class="bi bi-envelope me-2 text-mun-gold"></i>
+                        <a href="mailto:talenthub@mun.ca" class="footer-link">talenthub@mun.ca</a>
+                    </p>
                 </div>
             </div>
-            <hr class="my-3 border-mun-red opacity-50">
-            <div class="row align-items-center gy-2">
-                <div class="col-md-6 text-center text-md-start">
-                    <p class="mb-0 small fw-light text-white-50">
-                        &copy; 2025 Memorial University of Newfoundland. All rights reserved.
-                    </p>
-                </div>
-                <div class="col-md-6 text-center text-md-end">
-                    <div class="d-flex justify-content-center justify-content-md-end gap-3">
-                        <a href="#" class="text-mun-gold text-decoration-none fw-medium small">Privacy Policy</a>
-                        <a href="#" class="text-mun-gold text-decoration-none fw-medium small">Terms of Service</a>
-                    </div>
+            <hr class="my-4" style="border-color: rgba(255,255,255,0.12);">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-center pb-4">
+                <p class="mb-2 mb-md-0 small text-white-50">&copy; 2025 Memorial University of Newfoundland. All rights reserved.</p>
+                <div class="d-flex gap-3 small">
+                    <a class="footer-link" href="#">Accessibility</a>
+                    <a class="footer-link" href="#">Privacy</a>
+                    <a class="footer-link" href="#">Terms</a>
                 </div>
             </div>
         </div>

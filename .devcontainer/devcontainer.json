@@ -18,8 +18,7 @@
         "redhat.vscode-yaml",
         "ms-vscode.vscode-json",
         "GitHub.vscode-pull-request-github",
-        "eamodio.gitlens",
-        "anthropic.claude-code"
+        "eamodio.gitlens"
       ],
       "settings": {
         "python.defaultInterpreterPath": "/opt/app-root/bin/python",
@@ -76,8 +75,5 @@
   // Set container user
   "remoteUser": "developer",
   // Features - git is already installed in the Containerfile
-  // "features": {}
-  "features": {
-    "ghcr.io/anthropics/devcontainer-features/claude-code:1.0": {}
-  }
+  "features": {}
 }

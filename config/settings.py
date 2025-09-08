@@ -36,6 +36,7 @@ ALLOWED_HOSTS = ["localhost", "127.0.0.1", "0.0.0.0", "django"]
 
 # Application definition
 INSTALLED_APPS = [
+    "web",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -48,9 +49,17 @@ INSTALLED_APPS = [
     # Local apps
     "core",
     "api",
-    "web",
     "utils",
 ]
+
+# Allow login via email or username
+AUTHENTICATION_BACKENDS = [
+    "core.auth_backends.EmailOrUsernameModelBackend",
+    "django.contrib.auth.backends.ModelBackend",
+]
+
+# Custom user model
+AUTH_USER_MODEL = "core.User"
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -181,6 +190,9 @@ else:
     EMAIL_HOST_PASSWORD = config("EMAIL_HOST_PASSWORD", default="")
 
 DEFAULT_FROM_EMAIL = config("DEFAULT_FROM_EMAIL", default="noreply@dev.local")
+
+# Redirect to unified login after logout
+LOGOUT_REDIRECT_URL = "login"
 
 # Cache configuration (simple local memory cache for development)
 CACHES = {
