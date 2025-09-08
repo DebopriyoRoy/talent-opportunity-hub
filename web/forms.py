@@ -4,7 +4,11 @@ from typing import Any, Iterable, cast
 
 from django import forms
 from django.contrib.auth import get_user_model
-from django.contrib.auth.forms import AuthenticationForm, PasswordResetForm
+from django.contrib.auth.forms import (
+    AuthenticationForm,
+    PasswordResetForm,
+    SetPasswordForm,
+)
 from django.contrib.auth.models import AbstractBaseUser
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
@@ -153,3 +157,16 @@ class PasswordResetStudentForm(PasswordResetForm):
         return User.objects.filter(
             email__iexact=addr, is_active=True, role="student"
         ).iterator()
+
+
+class StudentSetPasswordForm(SetPasswordForm):
+    """SetPasswordForm with Bootstrap classes for consistent styling."""
+
+    def __init__(self, *args: object, **kwargs: object) -> None:
+        super().__init__(*args, **kwargs)
+        for name in ("new_password1", "new_password2"):
+            widget = self.fields[name].widget
+            # Merge classes while preserving any existing classes
+            existing = widget.attrs.get("class", "")
+            widget.attrs["class"] = (existing + " form-control pe-5").strip()
+            widget.attrs.setdefault("autocomplete", "new-password")

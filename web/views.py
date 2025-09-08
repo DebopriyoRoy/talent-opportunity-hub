@@ -318,6 +318,9 @@ class StudentPasswordResetDoneView(PasswordResetDoneView):
 class StudentPasswordResetConfirmView(PasswordResetConfirmView):
     template_name = "registration/password_reset_confirm.html"
     success_url = reverse_lazy("web_password_reset_complete")
+    from .forms import StudentSetPasswordForm  # local import to avoid cycles
+
+    form_class = StudentSetPasswordForm
 
 
 class StudentPasswordResetCompleteView(PasswordResetCompleteView):

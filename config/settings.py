@@ -36,6 +36,7 @@ ALLOWED_HOSTS = ["localhost", "127.0.0.1", "0.0.0.0", "django"]
 
 # Application definition
 INSTALLED_APPS = [
+    "web",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -48,7 +49,6 @@ INSTALLED_APPS = [
     # Local apps
     "core",
     "api",
-    "web",
     "utils",
 ]
 
