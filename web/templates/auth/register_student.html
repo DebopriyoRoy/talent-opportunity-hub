@@ -21,6 +21,22 @@
             <form method="post" action="" hx-boost="true">
               {% csrf_token %}
               <div class="mb-3">
+                <label class="form-label" for="id_first_name">First name</label>
+                {{ form.first_name }}
+                {% if form.first_name.errors %}
+                <div class="text-danger small mt-1">{{ form.first_name.errors|join:", " }}</div>
+                {% endif %}
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label" for="id_last_name">Last name</label>
+                {{ form.last_name }}
+                {% if form.last_name.errors %}
+                <div class="text-danger small mt-1">{{ form.last_name.errors|join:", " }}</div>
+                {% endif %}
+              </div>
+
+              <div class="mb-3">
                 <label class="form-label" for="id_email">Email</label>
                 {{ form.email }}
                 {% if form.email.errors %}

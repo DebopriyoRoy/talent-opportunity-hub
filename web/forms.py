@@ -14,6 +14,20 @@ User = get_user_model()
 
 
 class RegisterStudentForm(forms.Form):
+    first_name = forms.CharField(
+        label="First name",
+        max_length=150,
+        widget=forms.TextInput(
+            attrs={"class": "form-control", "placeholder": "First name"}
+        ),
+    )
+    last_name = forms.CharField(
+        label="Last name",
+        max_length=150,
+        widget=forms.TextInput(
+            attrs={"class": "form-control", "placeholder": "Last name"}
+        ),
+    )
     email = forms.EmailField(
         label="MUN Email",
         widget=forms.EmailInput(
@@ -46,6 +60,20 @@ class RegisterStudentForm(forms.Form):
         if User.objects.filter(email__iexact=email).exists():
             raise forms.ValidationError("An account with this email already exists.")
         return email
+
+    def clean_first_name(self) -> str:
+        raw = cast(str, self.cleaned_data.get("first_name", ""))
+        name = raw.strip()
+        if not name:
+            raise forms.ValidationError("Please enter your first name.")
+        return name
+
+    def clean_last_name(self) -> str:
+        raw = cast(str, self.cleaned_data.get("last_name", ""))
+        name = raw.strip()
+        if not name:
+            raise forms.ValidationError("Please enter your last name.")
+        return name
 
     def clean(self) -> dict[str, Any]:
         cleaned_opt = super().clean()

@@ -62,6 +62,8 @@ def register_student(request: HttpRequest) -> HttpResponse:
             user = User.objects.create(
                 username=username,
                 email=email,
+                first_name=form.cleaned_data["first_name"].strip(),
+                last_name=form.cleaned_data["last_name"].strip(),
                 role="student",
                 is_active=False,
                 terms_accepted_at=timezone.now(),
