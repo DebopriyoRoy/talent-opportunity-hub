@@ -54,8 +54,11 @@
 
               <div class="form-check mb-4">
                 {{ form.agree_terms }}
-                <label class="form-check-label" for="id_agree_terms">
-                  I agree to the <a href="{% url 'web:terms' %}">Terms of Service</a> and <a href="{% url 'web:privacy' %}">Privacy Policy</a>.
+                <label class="form-check-label small text-muted-elegant" for="id_agree_terms">
+                  I agree to the
+                  <a href="{% url 'web:terms' %}" class="text-decoration-none text-mun-red fw-semibold">Terms of Service</a>
+                  and
+                  <a href="{% url 'web:privacy' %}" class="text-decoration-none text-mun-red fw-semibold">Privacy Policy</a>.
                 </label>
                 {% if form.agree_terms.errors %}
                 <div class="text-danger small mt-1">{{ form.agree_terms.errors|join:", " }}</div>
