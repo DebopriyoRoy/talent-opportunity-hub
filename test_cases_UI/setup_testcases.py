@@ -30,7 +30,7 @@ class BaseTestcases(LiveServerTestCase):
         User.objects.create_superuser(
             username=self.username_cred, password=self.password_cred
         )
-        call_command("collectstatic", verbosity=0, interactive=False)
+        # call_command("collectstatic", verbosity=0, interactive=False)
         chrome_options = Options()
         if headless:
             chrome_options.add_argument("--headless")
