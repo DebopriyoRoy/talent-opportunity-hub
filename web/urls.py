@@ -6,7 +6,13 @@ app_name = "web"
 
 urlpatterns = [
     path("", views.home, name="home"),
+    path("register/", views.register_choice, name="register_choice"),
     path("register/student/", views.register_student, name="register_student"),
+    path(
+        "register/employer/",
+        views.register_employer_placeholder,
+        name="register_employer",
+    ),
     path("verify/<uuid:token>/", views.verify_email, name="verify_email"),
     path(
         "verify-email/<str:token>/",
