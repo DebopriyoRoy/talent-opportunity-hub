@@ -22,6 +22,8 @@ from core.views import health_check
 from web.views import (
     RegisterLoginView,
     RegisterLogoutView,
+    StudentPasswordChangeDoneView,
+    StudentPasswordChangeView,
     StudentPasswordResetCompleteView,
     StudentPasswordResetConfirmView,
     StudentPasswordResetDoneView,
@@ -57,6 +59,17 @@ urlpatterns = [
         "reset/done/",
         StudentPasswordResetCompleteView.as_view(),
         name="web_password_reset_complete",
+    ),
+    # Password change (authenticated)
+    path(
+        "account/password-change/",
+        StudentPasswordChangeView.as_view(),
+        name="web_password_change",
+    ),
+    path(
+        "account/password-change/done/",
+        StudentPasswordChangeDoneView.as_view(),
+        name="web_password_change_done",
     ),
     # Include web URLs with namespace so `{% url 'web:...' %}` works
     path("", include(("web.urls", "web"), namespace="web")),

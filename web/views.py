@@ -10,6 +10,8 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import (
     LoginView,
     LogoutView,
+    PasswordChangeDoneView,
+    PasswordChangeView,
     PasswordResetCompleteView,
     PasswordResetConfirmView,
     PasswordResetDoneView,
@@ -28,6 +30,7 @@ from core.models import EmailVerificationToken
 
 from .forms import (
     LoginForm,
+    StudentPasswordChangeForm,
     PasswordResetStudentForm,
     RegisterStudentForm,
     ResendVerificationForm,
@@ -334,3 +337,28 @@ class StudentPasswordResetConfirmView(PasswordResetConfirmView):
 
 class StudentPasswordResetCompleteView(PasswordResetCompleteView):
     template_name = "registration/password_reset_complete.html"
+
+
+class StudentPasswordChangeView(PasswordChangeView):
+    template_name = "registration/password_change_form.html"
+    success_url = reverse_lazy("web_password_change_done")
+    form_class = StudentPasswordChangeForm
+
+    def form_valid(self, form):  # type: ignore[override]
+        response = super().form_valid(form)
+        # Send confirmation email after successful password change
+        user = self.request.user
+        if getattr(user, "email", None):
+            subject = "Your Talent Opportunity Hub password was changed"
+            html_body = render_to_string(
+                "web/emails/password_changed_email.html",
+                {"user": user},
+            )
+            msg = EmailMultiAlternatives(subject, html_body, to=[user.email])
+            msg.attach_alternative(html_body, "text/html")
+            msg.send(fail_silently=True)
+        return response
+
+
+class StudentPasswordChangeDoneView(PasswordChangeDoneView):
+    template_name = "registration/password_change_done.html"

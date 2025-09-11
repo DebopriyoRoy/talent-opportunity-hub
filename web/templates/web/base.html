@@ -260,17 +260,24 @@
                     </li>
 
                     {% if request.user.is_authenticated %}
-                    {% comment %} Show Logout only on dashboard pages {% endcomment %}
-                    {% with url_name=request.resolver_match.url_name %}
-                      {% if url_name == 'student_dashboard' or url_name == 'employer_dashboard' %}
-                      <li class="nav-item">
-                          <form method="post" action="{% url 'logout' %}" class="d-inline">
-                              {% csrf_token %}
-                              <button type="submit" class="btn btn-link nav-link fw-light text-white-50 p-0" style="text-decoration: none;">Logout</button>
-                          </form>
-                      </li>
-                      {% endif %}
-                    {% endwith %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle fw-light text-white-50 d-flex align-items-center" href="#" id="accountDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-person-circle me-1"></i>
+                            {% if request.user.first_name %}{{ request.user.first_name }}{% else %}Account{% endif %}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="accountDropdown">
+                            <li>
+                                <a class="dropdown-item" href="{% url 'web_password_change' %}"><i class="bi bi-key me-2"></i>Change Password</a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form method="post" action="{% url 'logout' %}" class="px-3 py-0">
+                                    {% csrf_token %}
+                                    <button type="submit" class="dropdown-item p-0"><i class="bi bi-box-arrow-right me-2"></i>Logout</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
                     {% endif %}
                 </ul>
             </div>

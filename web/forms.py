@@ -6,6 +6,7 @@ from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import (
     AuthenticationForm,
+    PasswordChangeForm,
     PasswordResetForm,
     SetPasswordForm,
 )
@@ -170,3 +171,21 @@ class StudentSetPasswordForm(SetPasswordForm):
             existing = widget.attrs.get("class", "")
             widget.attrs["class"] = (existing + " form-control pe-5").strip()
             widget.attrs.setdefault("autocomplete", "new-password")
+
+
+class StudentPasswordChangeForm(PasswordChangeForm):
+    """PasswordChangeForm with Bootstrap classes to match the theme."""
+
+    def __init__(self, *args: object, **kwargs: object) -> None:
+        super().__init__(*args, **kwargs)
+        mapping = {
+            "old_password": {"autocomplete": "current-password"},
+            "new_password1": {"autocomplete": "new-password"},
+            "new_password2": {"autocomplete": "new-password"},
+        }
+        for name, extra in mapping.items():
+            widget = self.fields[name].widget
+            existing = widget.attrs.get("class", "")
+            widget.attrs["class"] = (existing + " form-control pe-5").strip()
+            for k, v in extra.items():
+                widget.attrs.setdefault(k, v)
