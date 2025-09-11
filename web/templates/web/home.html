@@ -27,18 +27,18 @@
                     {% endif %}
                 </div>
                 {% endif %}
-                <!-- Header Text -->
+                <!-- Header Text (scaled to match /register) -->
                 <div class="text-center mb-5">
-                    <div class="mb-4">
-                        <h2 class="text-mun-gold text-uppercase font-serif fs-5" style="letter-spacing: 3px; font-weight: 500;">
+                    <div class="mb-3">
+                        <h2 class="text-mun-gold text-uppercase font-serif fs-6" style="letter-spacing: 2px; font-weight: 500;">
                             Memorial University of Newfoundland
                         </h2>
                     </div>
-                    <h1 class="display-4 font-display mb-3" style="font-weight: 600; letter-spacing: -0.02em;">
+                    <h1 class="display-6 font-display" style="font-weight:600; letter-spacing:-0.02em;">
                         Bridging Talent with Opportunity
                     </h1>
                     <div class="mx-auto" style="width: 4rem; height: 1px; background: linear-gradient(90deg, transparent, var(--mun-gold), transparent);"></div>
-                    <p class="mt-3 text-white-50 fs-5">Connecting MUN students with meaningful projects, internships, and careers.</p>
+                    <p class="mt-3 text-white-50 fs-6">Connecting MUN students with meaningful projects, internships, and careers.</p>
                 </div>
                 
                 <!-- Action Cards -->
@@ -48,9 +48,9 @@
                         <div class="elegant-card elegant-shadow bg-white rounded-4 p-5 text-center h-100 d-flex flex-column justify-content-between" style="min-height: 340px; border: 1px solid rgba(212,175,55,0.25);">
                             <div>
                                 <div class="mb-3">
-                                    <i class="bi bi-mortarboard text-mun-red" style="font-size: 3.25rem;"></i>
+                                    <i class="bi bi-mortarboard text-mun-red" style="font-size: 3rem;"></i>
                                 </div>
-                                <h3 class="font-display mb-2 fs-3 text-mun-navy" style="font-weight: 600; letter-spacing: -0.5px;">
+                                <h3 class="font-display mb-2 fs-4 text-mun-navy" style="font-weight: 600; letter-spacing: -0.5px;">
                                     Join the Platform
                                 </h3>
                                 <div class="mx-auto mb-3" style="width: 2rem; height: 2px; background: var(--mun-gold); opacity: 0.8;"></div>
@@ -60,7 +60,7 @@
                                 </p>
                             </div>
                             <div class="mt-3">
-                                <a href="{% url 'web:register_student' %}" class="btn btn-mun-red px-5 py-3">
+                                <a href="{% url 'web:register_choice' %}" class="btn btn-mun-red px-4 py-2">
                                     <i class="bi bi-person-plus me-2"></i>Register Now
                                 </a>
                             </div>
@@ -71,9 +71,9 @@
                         <div class="elegant-card elegant-shadow bg-white rounded-4 p-5 text-center h-100 d-flex flex-column justify-content-between" style="min-height: 340px; border: 1px solid rgba(212,175,55,0.25);">
                             <div>
                                 <div class="mb-3">
-                                    <i class="bi bi-shield-check text-mun-navy" style="font-size: 3.25rem;"></i>
+                                    <i class="bi bi-shield-check text-mun-navy" style="font-size: 3rem;"></i>
                                 </div>
-                                <h3 class="font-display mb-2 fs-3 text-mun-navy" style="font-weight: 600; letter-spacing: -0.5px;">
+                                <h3 class="font-display mb-2 fs-4 text-mun-navy" style="font-weight: 600; letter-spacing: -0.5px;">
                                     Welcome Back
                                 </h3>
                                 <div class="mx-auto mb-3" style="width: 2rem; height: 2px; background: var(--mun-gold); opacity: 0.8;"></div>
@@ -83,7 +83,7 @@
                                 </p>
                             </div>
                             <div class="mt-3">
-                                <a href="{% url 'login' %}" class="btn btn-outline-mun-red px-5 py-3">
+                                <a href="{% url 'login' %}" class="btn btn-outline-mun-red px-4 py-2">
                                     <i class="bi bi-arrow-right-circle me-2"></i>Login
                                 </a>
                             </div>

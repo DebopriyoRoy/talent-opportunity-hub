@@ -113,6 +113,23 @@ def register_student(request: HttpRequest) -> HttpResponse:
     return render(request, "auth/register_student.html", {"form": form})
 
 
+def register_choice(request: HttpRequest) -> HttpResponse:
+    # If already logged in, take users to their dashboard rather than showing registration
+    if request.user.is_authenticated:
+        role = getattr(request.user, "role", None)
+        if getattr(request.user, "is_staff", False) or role == "admin":
+            return redirect("admin:index")
+        if role == "employer":
+            return redirect("web:employer_dashboard")
+        return redirect("web:student_dashboard")
+    return render(request, "auth/register_choice.html")
+
+
+def register_employer_placeholder(request: HttpRequest) -> HttpResponse:
+    # Placeholder until employer registration flow is implemented
+    return render(request, "auth/register_employer_placeholder.html")
+
+
 def _activate_token_and_user(request: HttpRequest, token_id: str) -> HttpResponse:
     try:
         ev = EmailVerificationToken.objects.select_related("user").get(pk=token_id)
