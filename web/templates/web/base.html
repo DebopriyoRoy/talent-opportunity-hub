@@ -237,7 +237,17 @@
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav ms-auto align-items-center">
                     <li class="nav-item">
-                        <a class="nav-link fw-light text-white-50" href="{% url 'web:home' %}">Home</a>
+                        {% if request.user.is_authenticated %}
+                            {% if request.user.is_staff or request.user.role == 'admin' %}
+                                <a class="nav-link fw-light text-white-50" href="{% url 'admin:index' %}">Home</a>
+                            {% elif request.user.role == 'employer' %}
+                                <a class="nav-link fw-light text-white-50" href="{% url 'web:employer_dashboard' %}">Home</a>
+                            {% else %}
+                                <a class="nav-link fw-light text-white-50" href="{% url 'web:student_dashboard' %}">Home</a>
+                            {% endif %}
+                        {% else %}
+                            <a class="nav-link fw-light text-white-50" href="{% url 'web:home' %}">Home</a>
+                        {% endif %}
                     </li>
                     <li class="nav-item">
                         <a class="nav-link fw-light text-white-50" href="#">About</a>
@@ -250,15 +260,6 @@
                     </li>
 
                     {% if request.user.is_authenticated %}
-                    <li class="nav-item">
-                        {% if request.user.is_staff or request.user.role == 'admin' %}
-                            <a class="nav-link fw-light text-white" href="{% url 'admin:index' %}">Dashboard</a>
-                        {% elif request.user.role == 'employer' %}
-                            <a class="nav-link fw-light text-white" href="{% url 'web:employer_dashboard' %}">Dashboard</a>
-                        {% else %}
-                            <a class="nav-link fw-light text-white" href="{% url 'web:student_dashboard' %}">Dashboard</a>
-                        {% endif %}
-                    </li>
                     {% comment %} Show Logout only on dashboard pages {% endcomment %}
                     {% with url_name=request.resolver_match.url_name %}
                       {% if url_name == 'student_dashboard' or url_name == 'employer_dashboard' %}

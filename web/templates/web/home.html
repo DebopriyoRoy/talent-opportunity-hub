@@ -8,6 +8,25 @@
     <div class="container py-3">
         <div class="row align-items-center justify-content-center" style="min-height: 100vh; z-index: 2; position: relative;">
             <div class="col-12">
+                {% if request.user.is_authenticated %}
+                <div class="text-center mb-5">
+                    <h1 class="display-5 font-display mb-3">Welcome back</h1>
+                    <p class="text-white-50 fs-5">Go to your dashboard to continue.</p>
+                    {% if request.user.is_staff or request.user.role == 'admin' %}
+                        <a href="{% url 'admin:index' %}" class="btn btn-mun-red px-5 py-3">
+                            <i class="bi bi-speedometer2 me-2"></i>Go to Dashboard
+                        </a>
+                    {% elif request.user.role == 'employer' %}
+                        <a href="{% url 'web:employer_dashboard' %}" class="btn btn-mun-red px-5 py-3">
+                            <i class="bi bi-speedometer2 me-2"></i>Go to Dashboard
+                        </a>
+                    {% else %}
+                        <a href="{% url 'web:student_dashboard' %}" class="btn btn-mun-red px-5 py-3">
+                            <i class="bi bi-speedometer2 me-2"></i>Go to Dashboard
+                        </a>
+                    {% endif %}
+                </div>
+                {% endif %}
                 <!-- Header Text -->
                 <div class="text-center mb-5">
                     <div class="mb-4">
@@ -23,6 +42,7 @@
                 </div>
                 
                 <!-- Action Cards -->
+                {% if not request.user.is_authenticated %}
                 <div class="row justify-content-center g-4">
                     <div class="col-lg-4 col-md-5">
                         <div class="elegant-card elegant-shadow bg-white rounded-4 p-5 text-center h-100 d-flex flex-column justify-content-between" style="min-height: 340px; border: 1px solid rgba(212,175,55,0.25);">
@@ -70,6 +90,7 @@
                         </div>
                     </div>
                 </div>
+                {% endif %}
                 
                 <!-- Descriptive Text -->
                 <div class="text-center mt-5 pt-4">
