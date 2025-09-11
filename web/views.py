@@ -30,10 +30,10 @@ from core.models import EmailVerificationToken
 
 from .forms import (
     LoginForm,
-    StudentPasswordChangeForm,
     PasswordResetStudentForm,
     RegisterStudentForm,
     ResendVerificationForm,
+    StudentPasswordChangeForm,
 )
 
 
@@ -361,19 +361,20 @@ class StudentPasswordChangeView(PasswordChangeView):
     success_url = reverse_lazy("web_password_change_done")
     form_class = StudentPasswordChangeForm
 
-    def form_valid(self, form):  # type: ignore[override]
+    def form_valid(self, form: StudentPasswordChangeForm) -> HttpResponse:
         response = super().form_valid(form)
         # Send confirmation email after successful password change
-        user = self.request.user
-        if getattr(user, "email", None):
-            subject = "Your Talent Opportunity Hub password was changed"
-            html_body = render_to_string(
-                "web/emails/password_changed_email.html",
-                {"user": user},
-            )
-            msg = EmailMultiAlternatives(subject, html_body, to=[user.email])
-            msg.attach_alternative(html_body, "text/html")
-            msg.send(fail_silently=True)
+        if self.request.user.is_authenticated:
+            user = self.request.user
+            if user.email:
+                subject = "Your Talent Opportunity Hub password was changed"
+                html_body = render_to_string(
+                    "web/emails/password_changed_email.html",
+                    {"user": user},
+                )
+                msg = EmailMultiAlternatives(subject, html_body, to=[user.email])
+                msg.attach_alternative(html_body, "text/html")
+                msg.send(fail_silently=True)
         return response
 
 
