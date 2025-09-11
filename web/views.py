@@ -35,6 +35,15 @@ from .forms import (
 
 
 def home(request: HttpRequest) -> HttpResponse:
+    # If a user is already authenticated, send them to their appropriate dashboard
+    if request.user.is_authenticated:
+        role = getattr(request.user, "role", None)
+        if getattr(request.user, "is_staff", False) or role == "admin":
+            return redirect("admin:index")
+        if role == "employer":
+            return redirect("web:employer_dashboard")
+        return redirect("web:student_dashboard")
+
     return render(request, "web/home.html")
 
 
