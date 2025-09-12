@@ -3,6 +3,9 @@
 # Post-create script for VS Code Dev Container setup
 sudo chown -R vscode:vscode /app
 
+# Unset container's VIRTUAL_ENV to avoid uv warnings
+unset VIRTUAL_ENV
+
 echo "🚀 Setting up Talent Opportunity Hub development environment..."
 
 # Ensure proper permissions
@@ -43,9 +46,8 @@ else:
     print('Superuser already exists')
 "
 
-# Collect static files
-echo "📂 Collecting static files..."
-uv run python manage.py collectstatic --noinput
+# Skip collectstatic in development - Django serves static files directly when DEBUG=True
+echo "📂 Skipping collectstatic (not needed in development)"
 
 # Populate demo data if management command exists
 echo "🎭 Populating demo data..."

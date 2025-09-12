@@ -17,16 +17,16 @@ from django.contrib.auth.views import (
     PasswordResetDoneView,
     PasswordResetView,
 )
-from django.core.mail import EmailMultiAlternatives
 from django.core.signing import BadSignature, SignatureExpired, TimestampSigner
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
-from django.template.loader import render_to_string
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_GET, require_http_methods
 
 from core.models import EmailVerificationToken
+from utils.email_service import EmailService
 
 from .forms import (
     LoginForm,
@@ -37,6 +37,7 @@ from .forms import (
 )
 
 
+@require_GET
 def home(request: HttpRequest) -> HttpResponse:
     # If a user is already authenticated, send them to their appropriate dashboard
     if request.user.is_authenticated:
@@ -64,6 +65,7 @@ def _unique_username_from_email(email: str) -> str:
     return candidate
 
 
+@require_http_methods(["GET", "POST"])
 def register_student(request: HttpRequest) -> HttpResponse:
     if request.method == "POST":
         form = RegisterStudentForm(request.POST)
@@ -82,6 +84,7 @@ def register_student(request: HttpRequest) -> HttpResponse:
             )
             user.set_password(form.cleaned_data["password1"])  # set hashed password
             user.save()
+            logger.info(f"Created new student user: {username} ({email})")
 
             # Create a verification token valid for 24 hours
             token = EmailVerificationToken.objects.create(
@@ -94,16 +97,22 @@ def register_student(request: HttpRequest) -> HttpResponse:
             verification_url = request.build_absolute_uri(
                 reverse("web:verify_email_signed", args=[signed_token])
             )
+            logger.debug(f"Generated verification URL for {email}: {verification_url}")
 
-            # Send HTML email via MailHog (configured in settings for containers)
-            subject = "Verify your Talent Opportunity Hub account"
-            html_body = render_to_string(
-                "web/emails/verification_email.html",
-                {"user": user, "verification_url": verification_url},
+            # Send verification email using EmailService
+            email_sent = EmailService.send_verification_email(
+                email=email,
+                user=user,
+                verification_url=verification_url,
             )
-            msg = EmailMultiAlternatives(subject, html_body, to=[email])
-            msg.attach_alternative(html_body, "text/html")
-            msg.send(fail_silently=True)
+
+            if not email_sent:
+                user.delete()
+                form.add_error(
+                    None,
+                    "Failed to send verification email. Please try again or contact support.",
+                )
+                return render(request, "auth/register_student.html", {"form": form})
 
             # Redirect to a clean confirmation screen
             return redirect(f"{reverse('web:check_email')}?email={quote(email)}")
@@ -147,11 +156,13 @@ def _activate_token_and_user(request: HttpRequest, token_id: str) -> HttpRespons
     return redirect("login")
 
 
+@require_GET
 def verify_email(request: HttpRequest, token: str) -> HttpResponse:
     # Legacy UUID-based route for compatibility
     return _activate_token_and_user(request, token)
 
 
+@require_GET
 def verify_email_signed(request: HttpRequest, token: str) -> HttpResponse:
     signer = TimestampSigner()
     try:
@@ -182,6 +193,7 @@ class RegisterLoginView(LoginView):
 
 
 class RegisterLogoutView(LogoutView):
+    http_method_names = ["post"]
     next_page = "login"
 
     def dispatch(
@@ -193,6 +205,7 @@ class RegisterLogoutView(LogoutView):
         return super().dispatch(request, *args, **kwargs)
 
 
+@require_http_methods(["GET", "POST"])
 def resend_verification(request: HttpRequest) -> HttpResponse:
     if request.method == "POST":
         form = ResendVerificationForm(request.POST)
@@ -234,22 +247,14 @@ def resend_verification(request: HttpRequest) -> HttpResponse:
                 verification_url = request.build_absolute_uri(
                     reverse("web:verify_email_signed", args=[signed_token])
                 )
-                subject = "Verify your Talent Opportunity Hub account"
-                html_body = render_to_string(
-                    "web/emails/verification_email.html",
-                    {"user": user, "verification_url": verification_url},
+                # Resend verification email using EmailService
+                email_sent = EmailService.resend_verification_email(
+                    email=email,
+                    user=user,
+                    verification_url=verification_url,
                 )
-                msg = EmailMultiAlternatives(subject, html_body, to=[email])
-                msg.attach_alternative(html_body, "text/html")
-                try:
-                    sent = msg.send(fail_silently=False)
-                    logger.info(
-                        "Resent verification email to %s (sent=%s)", email, sent
-                    )
-                except Exception as exc:  # pragma: no cover - dev visibility only
-                    logger.exception(
-                        "Error sending verification email to %s: %s", email, exc
-                    )
+
+                if not email_sent:
                     messages.error(
                         request,
                         "We couldn't send the verification email. Please ensure MailHog is running and try again.",
@@ -272,19 +277,23 @@ def resend_verification(request: HttpRequest) -> HttpResponse:
     return render(request, "auth/resend_verification.html", {"form": form})
 
 
+@require_GET
 def check_email(request: HttpRequest) -> HttpResponse:
     email = request.GET.get("email")
     return render(request, "auth/check_email.html", {"email": email})
 
 
+@require_GET
 def terms(request: HttpRequest) -> HttpResponse:
     return render(request, "web/terms.html")
 
 
+@require_GET
 def privacy(request: HttpRequest) -> HttpResponse:
     return render(request, "web/privacy.html")
 
 
+@require_GET
 @login_required
 @never_cache
 def student_dashboard(request: HttpRequest) -> HttpResponse:

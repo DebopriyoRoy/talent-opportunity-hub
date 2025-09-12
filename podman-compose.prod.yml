@@ -16,15 +16,23 @@ services:
       - DJANGO_DEBUG=0
       - DJANGO_SECRET_KEY=${DJANGO_SECRET_KEY:-change-me-in-production}
       - DJANGO_ALLOWED_HOSTS=${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1}
+      - URL_PREFIX=${URL_PREFIX:-}
       - PYTHONPATH=/app
       - PYTHONUNBUFFERED=1
       - PORT=${DJANGO_PORT:-8000}
+      - EMAIL_BACKEND=${EMAIL_BACKEND:-django.core.mail.backends.console.EmailBackend}
+      - EMAIL_HOST=${EMAIL_HOST:-}
+      - EMAIL_PORT=${EMAIL_PORT:-587}
+      - EMAIL_USE_TLS=${EMAIL_USE_TLS:-1}
+      - EMAIL_HOST_USER=${EMAIL_HOST_USER:-}
+      - EMAIL_HOST_PASSWORD=${EMAIL_HOST_PASSWORD:-}
+      - DEFAULT_FROM_EMAIL=${DEFAULT_FROM_EMAIL:-noreply@example.com}
     networks:
       - talent-hub-prod-network
     restart: unless-stopped
     # Health check  
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:${DJANGO_PORT}/health/"]
+      test: ["CMD", "sh", "-c", "curl -f http://localhost:${DJANGO_PORT}${URL_PREFIX:-}/health/"]
       interval: 30s
       timeout: 10s
       retries: 3

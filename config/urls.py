@@ -15,8 +15,9 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 
+from django.conf import settings
 from django.contrib import admin
-from django.urls import include, path
+from django.urls import URLPattern, URLResolver, include, path
 
 from core.views import health_check
 from web.views import (
@@ -30,7 +31,8 @@ from web.views import (
     StudentPasswordResetView,
 )
 
-urlpatterns = [
+# Define base URL patterns
+base_urlpatterns: list[URLPattern | URLResolver] = [
     path("admin/", admin.site.urls),
     path("health/", health_check, name="health_check"),
     # Unified login route (canonical)
@@ -75,3 +77,14 @@ urlpatterns = [
     path("", include(("web.urls", "web"), namespace="web")),
     path("", include("django_prometheus.urls")),  # Prometheus metrics at /metrics
 ]
+
+# Apply URL prefix if configured
+urlpatterns: list[URLPattern | URLResolver]
+if hasattr(settings, "URL_PREFIX") and settings.URL_PREFIX:
+    # Strip leading slash for path() - it expects relative paths
+    prefix = settings.URL_PREFIX.lstrip("/")
+    urlpatterns = [
+        path(f"{prefix}/", include(base_urlpatterns)),
+    ]
+else:
+    urlpatterns = base_urlpatterns
