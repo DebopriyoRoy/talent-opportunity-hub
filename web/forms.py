@@ -4,7 +4,12 @@ from typing import Any, Iterable, cast
 
 from django import forms
 from django.contrib.auth import get_user_model
-from django.contrib.auth.forms import AuthenticationForm, PasswordResetForm
+from django.contrib.auth.forms import (
+    AuthenticationForm,
+    PasswordChangeForm,
+    PasswordResetForm,
+    SetPasswordForm,
+)
 from django.contrib.auth.models import AbstractBaseUser
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
@@ -14,6 +19,20 @@ User = get_user_model()
 
 
 class RegisterStudentForm(forms.Form):
+    first_name = forms.CharField(
+        label="First name",
+        max_length=150,
+        widget=forms.TextInput(
+            attrs={"class": "form-control", "placeholder": "First name"}
+        ),
+    )
+    last_name = forms.CharField(
+        label="Last name",
+        max_length=150,
+        widget=forms.TextInput(
+            attrs={"class": "form-control", "placeholder": "Last name"}
+        ),
+    )
     email = forms.EmailField(
         label="MUN Email",
         widget=forms.EmailInput(
@@ -46,6 +65,20 @@ class RegisterStudentForm(forms.Form):
         if User.objects.filter(email__iexact=email).exists():
             raise forms.ValidationError("An account with this email already exists.")
         return email
+
+    def clean_first_name(self) -> str:
+        raw = cast(str, self.cleaned_data.get("first_name", ""))
+        name = raw.strip()
+        if not name:
+            raise forms.ValidationError("Please enter your first name.")
+        return name
+
+    def clean_last_name(self) -> str:
+        raw = cast(str, self.cleaned_data.get("last_name", ""))
+        name = raw.strip()
+        if not name:
+            raise forms.ValidationError("Please enter your last name.")
+        return name
 
     def clean(self) -> dict[str, Any]:
         cleaned_opt = super().clean()
@@ -125,3 +158,34 @@ class PasswordResetStudentForm(PasswordResetForm):
         return User.objects.filter(
             email__iexact=addr, is_active=True, role="student"
         ).iterator()
+
+
+class StudentSetPasswordForm(SetPasswordForm):
+    """SetPasswordForm with Bootstrap classes for consistent styling."""
+
+    def __init__(self, *args: object, **kwargs: object) -> None:
+        super().__init__(*args, **kwargs)
+        for name in ("new_password1", "new_password2"):
+            widget = self.fields[name].widget
+            # Merge classes while preserving any existing classes
+            existing = widget.attrs.get("class", "")
+            widget.attrs["class"] = (existing + " form-control pe-5").strip()
+            widget.attrs.setdefault("autocomplete", "new-password")
+
+
+class StudentPasswordChangeForm(PasswordChangeForm):
+    """PasswordChangeForm with Bootstrap classes to match the theme."""
+
+    def __init__(self, *args: object, **kwargs: object) -> None:
+        super().__init__(*args, **kwargs)
+        mapping = {
+            "old_password": {"autocomplete": "current-password"},
+            "new_password1": {"autocomplete": "new-password"},
+            "new_password2": {"autocomplete": "new-password"},
+        }
+        for name, extra in mapping.items():
+            widget = self.fields[name].widget
+            existing = widget.attrs.get("class", "")
+            widget.attrs["class"] = (existing + " form-control pe-5").strip()
+            for k, v in extra.items():
+                widget.attrs.setdefault(k, v)

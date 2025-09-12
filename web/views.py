@@ -10,6 +10,8 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import (
     LoginView,
     LogoutView,
+    PasswordChangeDoneView,
+    PasswordChangeView,
     PasswordResetCompleteView,
     PasswordResetConfirmView,
     PasswordResetDoneView,
@@ -31,11 +33,21 @@ from .forms import (
     PasswordResetStudentForm,
     RegisterStudentForm,
     ResendVerificationForm,
+    StudentPasswordChangeForm,
 )
 
 
 @require_GET
 def home(request: HttpRequest) -> HttpResponse:
+    # If a user is already authenticated, send them to their appropriate dashboard
+    if request.user.is_authenticated:
+        role = getattr(request.user, "role", None)
+        if getattr(request.user, "is_staff", False) or role == "admin":
+            return redirect("admin:index")
+        if role == "employer":
+            return redirect("web:employer_dashboard")
+        return redirect("web:student_dashboard")
+
     return render(request, "web/home.html")
 
 
@@ -64,6 +76,8 @@ def register_student(request: HttpRequest) -> HttpResponse:
             user = User.objects.create(
                 username=username,
                 email=email,
+                first_name=form.cleaned_data["first_name"].strip(),
+                last_name=form.cleaned_data["last_name"].strip(),
                 role="student",
                 is_active=False,
                 terms_accepted_at=timezone.now(),
@@ -106,6 +120,23 @@ def register_student(request: HttpRequest) -> HttpResponse:
         form = RegisterStudentForm()
 
     return render(request, "auth/register_student.html", {"form": form})
+
+
+def register_choice(request: HttpRequest) -> HttpResponse:
+    # If already logged in, take users to their dashboard rather than showing registration
+    if request.user.is_authenticated:
+        role = getattr(request.user, "role", None)
+        if getattr(request.user, "is_staff", False) or role == "admin":
+            return redirect("admin:index")
+        if role == "employer":
+            return redirect("web:employer_dashboard")
+        return redirect("web:student_dashboard")
+    return render(request, "auth/register_choice.html")
+
+
+def register_employer_placeholder(request: HttpRequest) -> HttpResponse:
+    # Placeholder until employer registration flow is implemented
+    return render(request, "auth/register_employer_placeholder.html")
 
 
 def _activate_token_and_user(request: HttpRequest, token_id: str) -> HttpResponse:
@@ -325,7 +356,36 @@ class StudentPasswordResetDoneView(PasswordResetDoneView):
 class StudentPasswordResetConfirmView(PasswordResetConfirmView):
     template_name = "registration/password_reset_confirm.html"
     success_url = reverse_lazy("web_password_reset_complete")
+    from .forms import StudentSetPasswordForm  # local import to avoid cycles
+
+    form_class = StudentSetPasswordForm
 
 
 class StudentPasswordResetCompleteView(PasswordResetCompleteView):
     template_name = "registration/password_reset_complete.html"
+
+
+class StudentPasswordChangeView(PasswordChangeView):
+    template_name = "registration/password_change_form.html"
+    success_url = reverse_lazy("web_password_change_done")
+    form_class = StudentPasswordChangeForm
+
+    def form_valid(self, form: StudentPasswordChangeForm) -> HttpResponse:
+        response = super().form_valid(form)
+        # Send confirmation email after successful password change
+        if self.request.user.is_authenticated:
+            user = self.request.user
+            if user.email:
+                subject = "Your Talent Opportunity Hub password was changed"
+                html_body = render_to_string(
+                    "web/emails/password_changed_email.html",
+                    {"user": user},
+                )
+                msg = EmailMultiAlternatives(subject, html_body, to=[user.email])
+                msg.attach_alternative(html_body, "text/html")
+                msg.send(fail_silently=True)
+        return response
+
+
+class StudentPasswordChangeDoneView(PasswordChangeDoneView):
+    template_name = "registration/password_change_done.html"

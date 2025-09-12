@@ -21,6 +21,22 @@
             <form method="post" action="" hx-boost="true">
               {% csrf_token %}
               <div class="mb-3">
+                <label class="form-label" for="id_first_name">First name</label>
+                {{ form.first_name }}
+                {% if form.first_name.errors %}
+                <div class="text-danger small mt-1">{{ form.first_name.errors|join:", " }}</div>
+                {% endif %}
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label" for="id_last_name">Last name</label>
+                {{ form.last_name }}
+                {% if form.last_name.errors %}
+                <div class="text-danger small mt-1">{{ form.last_name.errors|join:", " }}</div>
+                {% endif %}
+              </div>
+
+              <div class="mb-3">
                 <label class="form-label" for="id_email">Email</label>
                 {{ form.email }}
                 {% if form.email.errors %}
@@ -54,8 +70,11 @@
 
               <div class="form-check mb-4">
                 {{ form.agree_terms }}
-                <label class="form-check-label" for="id_agree_terms">
-                  I agree to the <a href="{% url 'web:terms' %}">Terms of Service</a> and <a href="{% url 'web:privacy' %}">Privacy Policy</a>.
+                <label class="form-check-label small text-muted-elegant" for="id_agree_terms">
+                  I agree to the
+                  <a href="{% url 'web:terms' %}" class="text-decoration-none text-mun-red fw-semibold">Terms of Service</a>
+                  and
+                  <a href="{% url 'web:privacy' %}" class="text-decoration-none text-mun-red fw-semibold">Privacy Policy</a>.
                 </label>
                 {% if form.agree_terms.errors %}
                 <div class="text-danger small mt-1">{{ form.agree_terms.errors|join:", " }}</div>
@@ -67,8 +86,10 @@
               </div>
             </form>
 
-            <div class="mt-3">
-              <a href="{% url 'login' %}" class="text-mun-red">Already have an account? Log in</a>
+            <div class="mt-4 text-center">
+              <a href="{% url 'login' %}" class="text-decoration-none text-mun-navy">
+                <small>Already have an account? Log in</small>
+              </a>
             </div>
           </div>
         </div>
