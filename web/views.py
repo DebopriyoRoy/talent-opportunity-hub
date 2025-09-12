@@ -27,7 +27,7 @@ from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
 
-from core.models import EmailVerificationToken
+from core.models import EmailVerificationToken, StudentProfile
 from utils.email_service import EmailService
 
 from .forms import (
@@ -37,6 +37,11 @@ from .forms import (
     ResendVerificationForm,
     StudentPasswordChangeForm,
 )
+
+User = get_user_model()
+
+
+logger = logging.getLogger(__name__)
 
 
 @require_GET
@@ -51,10 +56,6 @@ def home(request: HttpRequest) -> HttpResponse:
         return redirect("web:student_dashboard")
 
     return render(request, "web/home.html")
-
-
-User = get_user_model()
-logger = logging.getLogger(__name__)
 
 
 def _unique_username_from_email(email: str) -> str:
@@ -304,17 +305,35 @@ def student_dashboard(request: HttpRequest) -> HttpResponse:
         return redirect("admin:index")
     if role == "employer":
         return redirect("web:employer_dashboard")
+
+    # Get or create student profile
+    student_profile = None
+    profile_completion = 0
+    if role == "student":
+        user = request.user  # Safe since @login_required
+        try:
+            student_profile = StudentProfile.objects.get(user=user)  # type: ignore[misc]
+            profile_completion = student_profile.get_completion_percentage()
+        except StudentProfile.DoesNotExist:
+            # Create a basic profile
+            student_profile = StudentProfile.objects.create(user=user)  # type: ignore[misc]
+            profile_completion = student_profile.get_completion_percentage()
+
+    # Dynamic next steps based on profile completion
+    next_steps = []
+    if profile_completion < 100:
+        next_steps.append("Complete your profile")
+    next_steps.extend(["Browse opportunities", "Set your preferences"])
+
     context = {
         "stats": [
-            {"label": "Matches", "value": 0},
+            {"label": "Profile Completion", "value": f"{profile_completion}%"},
             {"label": "Applications", "value": 0},
             {"label": "Messages", "value": 0},
         ],
-        "next_steps": [
-            "Complete your profile",
-            "Browse opportunities",
-            "Set your preferences",
-        ],
+        "next_steps": next_steps,
+        "student_profile": student_profile,
+        "profile_completion": profile_completion,
     }
     return render(request, "web/student_dashboard.html", context)
 
@@ -391,3 +410,164 @@ class StudentPasswordChangeView(PasswordChangeView):
 
 class StudentPasswordChangeDoneView(PasswordChangeDoneView):
     template_name = "registration/password_change_done.html"
+
+
+# Student Profile Views
+
+
+@login_required
+def student_profile_setup(request: HttpRequest) -> HttpResponse:
+    """Multi-step student profile setup after registration."""
+    from .forms import StudentProfileForm
+
+    # Only students can access this
+    if getattr(request.user, "role", None) != "student":
+        return redirect("web:home")
+
+    # Get or create student profile
+    user = request.user  # Safe since @login_required
+    try:
+        student_profile = StudentProfile.objects.get(user=user)  # type: ignore[misc]
+    except StudentProfile.DoesNotExist:
+        student_profile = StudentProfile.objects.create(user=user)  # type: ignore[misc]
+
+    if request.method == "POST":
+        form = StudentProfileForm(request.POST, instance=student_profile)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Profile updated successfully!")
+            return redirect("web:student_dashboard")
+    else:
+        form = StudentProfileForm(instance=student_profile)
+
+    context = {
+        "form": form,
+        "student_profile": student_profile,
+        "completion_percentage": student_profile.get_completion_percentage(),
+    }
+    return render(request, "web/student/profile_setup.html", context)
+
+
+@require_GET
+def student_profile_public(request: HttpRequest, profile_slug: str) -> HttpResponse:
+    """Public view of a student profile."""
+    from django.shortcuts import get_object_or_404
+
+    from core.models import Achievement, Project, WorkExperience
+
+    student_profile = get_object_or_404(StudentProfile, profile_slug=profile_slug)
+
+    context = {
+        "student_profile": student_profile,
+        "user": student_profile.user,
+        "skills": student_profile.skills.select_related("skill").order_by(
+            "-proficiency_level", "skill__name"
+        ),
+        "projects": Project.objects.filter(student_profile=student_profile).order_by(
+            "-start_date"
+        )[:5],
+        "work_experiences": WorkExperience.objects.filter(
+            student_profile=student_profile
+        ).order_by("-start_date")[:3],
+        "achievements": Achievement.objects.filter(
+            student_profile=student_profile
+        ).order_by("-date_achieved")[:3],
+        "completion_percentage": student_profile.get_completion_percentage(),
+    }
+    return render(request, "web/student/profile_public.html", context)
+
+
+@login_required
+def student_profile_edit(request: HttpRequest) -> HttpResponse:
+    """Edit student profile page."""
+    from .forms import StudentProfileForm
+
+    # Only students can access this
+    if getattr(request.user, "role", None) != "student":
+        return redirect("web:home")
+
+    # Get or create student profile
+    user = request.user  # Safe since @login_required
+    try:
+        student_profile = StudentProfile.objects.get(user=user)  # type: ignore[misc]
+    except StudentProfile.DoesNotExist:
+        student_profile = StudentProfile.objects.create(user=user)  # type: ignore[misc]
+
+    if request.method == "POST":
+        form = StudentProfileForm(request.POST, instance=student_profile)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Profile updated successfully!")
+            return redirect("web:student_profile_edit")
+    else:
+        form = StudentProfileForm(instance=student_profile)
+
+    context = {
+        "form": form,
+        "student_profile": student_profile,
+        "completion_percentage": student_profile.get_completion_percentage(),
+    }
+    return render(request, "web/student/profile_edit.html", context)
+
+
+@require_GET
+def student_browse(request: HttpRequest) -> HttpResponse:
+    """Browse and search student profiles."""
+    from django.core.paginator import Paginator
+    from django.db.models import Q, Value
+    from django.db.models.functions import Coalesce, Lower, Trim
+
+    from .forms import StudentSearchForm
+
+    # Get all student profiles with users
+    profiles = (
+        StudentProfile.objects.select_related("user")
+        .annotate(
+            sort_first=Lower(Trim(Coalesce("user__first_name", Value("")))),
+            sort_last=Lower(Trim(Coalesce("user__last_name", Value("")))),
+            sort_email=Lower(Trim(Coalesce("user__email", Value("")))),
+        )
+        .order_by("sort_first", "sort_last", "sort_email")
+    )
+
+    # Apply search filters
+    search_form = StudentSearchForm(request.GET)
+    if search_form.is_valid():
+        search = search_form.cleaned_data.get("search")
+        department = search_form.cleaned_data.get("department")
+        academic_level = search_form.cleaned_data.get("academic_level")
+        skill_category = search_form.cleaned_data.get("skill_category")
+
+        if search:
+            profiles = profiles.filter(
+                Q(user__first_name__icontains=search)
+                | Q(user__last_name__icontains=search)
+                | Q(user__email__icontains=search)
+                | Q(student_id__icontains=search)
+            )
+
+        if department:
+            profiles = profiles.filter(department=department)
+
+        if academic_level:
+            profiles = profiles.filter(academic_level=academic_level)
+
+        if skill_category:
+            profiles = profiles.filter(
+                skills__skill__category=skill_category
+            ).distinct()
+
+    # Re-apply ordering after filters
+    profiles = profiles.order_by("sort_first", "sort_last", "sort_email")
+
+    # Pagination
+    paginator = Paginator(profiles, 12)  # Show 12 profiles per page
+    page_number = request.GET.get("page")
+    page_obj = paginator.get_page(page_number)
+
+    context = {
+        "page_obj": page_obj,
+        "search_form": search_form,
+        "total_profiles": profiles.count(),
+    }
+    return render(request, "web/student/browse.html", context)

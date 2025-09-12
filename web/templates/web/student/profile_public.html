@@ -1,0 +1,249 @@
+{% extends "web/base.html" %}
+
+{% block title %}{{ user.get_full_name }} - Student Profile{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Main Profile Card -->
+            <div class="card shadow mb-4">
+                <div class="card-header bg-mun-red text-white">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <h2 class="mb-0">{{ user.get_full_name }}</h2>
+                            <p class="mb-0 opacity-75">
+                                {% if student_profile.academic_level %}{{ student_profile.get_academic_level_display }} Student{% endif %}
+                                {% if student_profile.department %} • {{ student_profile.get_department_display }}{% endif %}
+                            </p>
+                        </div>
+                        <div class="col-auto">
+                            <div class="text-end">
+                                <span class="badge bg-light text-mun-red fs-6">
+                                    Profile {{ completion_percentage }}% Complete
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if student_profile.bio %}
+                        <div class="mb-4">
+                            <h5 class="text-mun-navy">
+                                <i class="bi bi-person-lines-fill me-2"></i>About
+                            </h5>
+                            <p class="text-muted">{{ student_profile.bio }}</p>
+                        </div>
+                    {% endif %}
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-mun-navy">
+                                <i class="bi bi-mortarboard me-2"></i>Academic Info
+                            </h6>
+                            <ul class="list-unstyled text-muted small">
+                                {% if student_profile.student_id %}
+                                    <li><strong>Student ID:</strong> {{ student_profile.student_id }}</li>
+                                {% endif %}
+                                {% if student_profile.major %}
+                                    <li><strong>Major:</strong> {{ student_profile.major }}</li>
+                                {% endif %}
+                                {% if student_profile.minor %}
+                                    <li><strong>Minor:</strong> {{ student_profile.minor }}</li>
+                                {% endif %}
+                                {% if student_profile.graduation_year %}
+                                    <li><strong>Expected Graduation:</strong> {{ student_profile.graduation_year }}</li>
+                                {% endif %}
+                                {% if student_profile.gpa %}
+                                    <li><strong>GPA:</strong> {{ student_profile.gpa }}/4.0</li>
+                                {% endif %}
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-mun-navy">
+                                <i class="bi bi-link-45deg me-2"></i>Links
+                            </h6>
+                            <div class="d-flex flex-wrap gap-2">
+                                {% if student_profile.linkedin_url %}
+                                    <a href="{{ student_profile.linkedin_url }}" target="_blank" class="btn btn-outline-primary btn-sm">
+                                        <i class="bi bi-linkedin me-1"></i>LinkedIn
+                                    </a>
+                                {% endif %}
+                                {% if student_profile.github_url %}
+                                    <a href="{{ student_profile.github_url }}" target="_blank" class="btn btn-outline-dark btn-sm">
+                                        <i class="bi bi-github me-1"></i>GitHub
+                                    </a>
+                                {% endif %}
+                                {% if student_profile.portfolio_url %}
+                                    <a href="{{ student_profile.portfolio_url }}" target="_blank" class="btn btn-outline-info btn-sm">
+                                        <i class="bi bi-globe me-1"></i>Portfolio
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if student_profile.interests %}
+                        <div class="mt-4">
+                            <h6 class="text-mun-navy">
+                                <i class="bi bi-heart me-2"></i>Interests
+                            </h6>
+                            <p class="text-muted small">{{ student_profile.interests }}</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Skills Section -->
+            {% if skills %}
+                <div class="card shadow mb-4">
+                    <div class="card-header bg-mun-navy text-white">
+                        <h5 class="mb-0">
+                            <i class="bi bi-tools me-2"></i>Skills
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            {% for student_skill in skills %}
+                                <div class="col-md-6 mb-3">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <span class="fw-bold">{{ student_skill.skill.name }}</span>
+                                            <small class="text-muted d-block">{{ student_skill.skill.get_category_display }}</small>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="badge bg-mun-gold text-dark">
+                                                Level {{ student_skill.proficiency_level }}
+                                            </span>
+                                            {% if student_skill.years_of_experience > 0 %}
+                                                <small class="text-muted d-block">{{ student_skill.years_of_experience }} years</small>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Projects Section -->
+            {% if projects %}
+                <div class="card shadow mb-4">
+                    <div class="card-header bg-mun-navy text-white">
+                        <h5 class="mb-0">
+                            <i class="bi bi-code-square me-2"></i>Recent Projects
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        {% for project in projects %}
+                            <div class="border-bottom pb-3 mb-3">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h6 class="mb-0">{{ project.title }}</h6>
+                                    <small class="text-muted">{{ project.start_date|date:"M Y" }}{% if not project.is_ongoing and project.end_date %} - {{ project.end_date|date:"M Y" }}{% elif project.is_ongoing %} - Present{% endif %}</small>
+                                </div>
+                                <p class="text-muted small mb-2">{{ project.description|truncatewords:30 }}</p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span class="badge bg-mun-light-gold text-mun-navy me-1">{{ project.role_in_project }}</span>
+                                        {% if project.technologies_used %}
+                                            <small class="text-muted">{{ project.technologies_used|truncatewords:8 }}</small>
+                                        {% endif %}
+                                    </div>
+                                    <div>
+                                        {% if project.project_url %}
+                                            <a href="{{ project.project_url }}" target="_blank" class="btn btn-outline-mun-red btn-sm me-1">
+                                                <i class="bi bi-globe"></i>
+                                            </a>
+                                        {% endif %}
+                                        {% if project.github_url %}
+                                            <a href="{{ project.github_url }}" target="_blank" class="btn btn-outline-dark btn-sm">
+                                                <i class="bi bi-github"></i>
+                                            </a>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Contact Info -->
+            <div class="card shadow mb-4">
+                <div class="card-header bg-mun-light-gold text-mun-navy">
+                    <h6 class="mb-0">
+                        <i class="bi bi-envelope me-2"></i>Contact Information
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2">
+                            <i class="bi bi-envelope me-2 text-mun-red"></i>
+                            <a href="mailto:{{ user.email }}" class="text-decoration-none">{{ user.email }}</a>
+                        </li>
+                        {% if student_profile.phone_number %}
+                            <li class="mb-2">
+                                <i class="bi bi-telephone me-2 text-mun-red"></i>
+                                {{ student_profile.phone_number }}
+                            </li>
+                        {% endif %}
+                        {% if student_profile.address %}
+                            <li>
+                                <i class="bi bi-geo-alt me-2 text-mun-red"></i>
+                                {{ student_profile.address }}
+                            </li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Work Experience -->
+            {% if work_experiences %}
+                <div class="card shadow mb-4">
+                    <div class="card-header bg-mun-light-gold text-mun-navy">
+                        <h6 class="mb-0">
+                            <i class="bi bi-briefcase me-2"></i>Work Experience
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        {% for experience in work_experiences %}
+                            <div class="border-bottom pb-2 mb-2">
+                                <h6 class="mb-1">{{ experience.position }}</h6>
+                                <p class="text-muted mb-1 small">{{ experience.organization }}</p>
+                                <small class="text-muted">
+                                    {{ experience.start_date|date:"M Y" }} - 
+                                    {% if experience.is_current %}Present{% elif experience.end_date %}{{ experience.end_date|date:"M Y" }}{% endif %}
+                                </small>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Achievements -->
+            {% if achievements %}
+                <div class="card shadow mb-4">
+                    <div class="card-header bg-mun-light-gold text-mun-navy">
+                        <h6 class="mb-0">
+                            <i class="bi bi-trophy me-2"></i>Recent Achievements
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        {% for achievement in achievements %}
+                            <div class="border-bottom pb-2 mb-2">
+                                <h6 class="mb-1">{{ achievement.title }}</h6>
+                                <p class="text-muted mb-1 small">{{ achievement.issuing_organization }}</p>
+                                <small class="text-muted">{{ achievement.date_achieved|date:"M Y" }}</small>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

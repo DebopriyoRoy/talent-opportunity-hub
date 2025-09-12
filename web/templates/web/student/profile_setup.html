@@ -1,0 +1,224 @@
+{% extends "web/base.html" %}
+{% load crispy_forms_tags %}
+
+{% block title %}Complete Your Profile - Talent Opportunity Hub{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-mun-red text-white">
+                    <h2 class="mb-0">
+                        <i class="bi bi-person-fill me-2"></i>
+                        Complete Your Student Profile
+                    </h2>
+                </div>
+                <div class="card-body">
+                    <!-- Progress Bar -->
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="fw-bold">Profile Completion</span>
+                            <span class="badge bg-{% if completion_percentage >= 80 %}success{% elif completion_percentage >= 50 %}warning{% else %}danger{% endif %}">
+                                {{ completion_percentage }}%
+                            </span>
+                        </div>
+                        <div class="progress" style="height: 10px;">
+                            <div class="progress-bar progress-bar-striped 
+                                {% if completion_percentage >= 80 %}bg-success{% elif completion_percentage >= 50 %}bg-warning{% else %}bg-danger{% endif %}"
+                                 role="progressbar" 
+                                 style="width: {{ completion_percentage }}%"
+                                 aria-valuenow="{{ completion_percentage }}" 
+                                 aria-valuemin="0" 
+                                 aria-valuemax="100">
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <form method="post" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="text-mun-navy mb-3">
+                                    <i class="bi bi-mortarboard me-2"></i>Academic Information
+                                </h5>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    {{ form.student_id.label_tag }}
+                                    {{ form.student_id }}
+                                    {% if form.student_id.errors %}
+                                        <div class="text-danger small">{{ form.student_id.errors.0 }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    {{ form.academic_level.label_tag }}
+                                    {{ form.academic_level }}
+                                    {% if form.academic_level.errors %}
+                                        <div class="text-danger small">{{ form.academic_level.errors.0 }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    {{ form.department.label_tag }}
+                                    {{ form.department }}
+                                    {% if form.department.errors %}
+                                        <div class="text-danger small">{{ form.department.errors.0 }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    {{ form.graduation_year.label_tag }}
+                                    {{ form.graduation_year }}
+                                    {% if form.graduation_year.errors %}
+                                        <div class="text-danger small">{{ form.graduation_year.errors.0 }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    {{ form.gpa.label_tag }}
+                                    {{ form.gpa }}
+                                    <div class="form-text">GPA on a 4.0 scale</div>
+                                    {% if form.gpa.errors %}
+                                        <div class="text-danger small">{{ form.gpa.errors.0 }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    {{ form.major.label_tag }}
+                                    {{ form.major }}
+                                    {% if form.major.errors %}
+                                        <div class="text-danger small">{{ form.major.errors.0 }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    {{ form.minor.label_tag }}
+                                    {{ form.minor }}
+                                    {% if form.minor.errors %}
+                                        <div class="text-danger small">{{ form.minor.errors.0 }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="text-mun-navy mb-3">
+                                    <i class="bi bi-person me-2"></i>Personal Information
+                                </h5>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    {{ form.phone_number.label_tag }}
+                                    {{ form.phone_number }}
+                                    {% if form.phone_number.errors %}
+                                        <div class="text-danger small">{{ form.phone_number.errors.0 }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    {{ form.date_of_birth.label_tag }}
+                                    {{ form.date_of_birth }}
+                                    {% if form.date_of_birth.errors %}
+                                        <div class="text-danger small">{{ form.date_of_birth.errors.0 }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="mb-3">
+                                    {{ form.address.label_tag }}
+                                    {{ form.address }}
+                                    {% if form.address.errors %}
+                                        <div class="text-danger small">{{ form.address.errors.0 }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="text-mun-navy mb-3">
+                                    <i class="bi bi-briefcase me-2"></i>Professional Information
+                                </h5>
+                            </div>
+                            <div class="col-12">
+                                <div class="mb-3">
+                                    {{ form.bio.label_tag }}
+                                    {{ form.bio }}
+                                    {% if form.bio.errors %}
+                                        <div class="text-danger small">{{ form.bio.errors.0 }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="mb-3">
+                                    {{ form.interests.label_tag }}
+                                    {{ form.interests }}
+                                    {% if form.interests.errors %}
+                                        <div class="text-danger small">{{ form.interests.errors.0 }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    {{ form.linkedin_url.label_tag }}
+                                    {{ form.linkedin_url }}
+                                    {% if form.linkedin_url.errors %}
+                                        <div class="text-danger small">{{ form.linkedin_url.errors.0 }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    {{ form.github_url.label_tag }}
+                                    {{ form.github_url }}
+                                    {% if form.github_url.errors %}
+                                        <div class="text-danger small">{{ form.github_url.errors.0 }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    {{ form.portfolio_url.label_tag }}
+                                    {{ form.portfolio_url }}
+                                    {% if form.portfolio_url.errors %}
+                                        <div class="text-danger small">{{ form.portfolio_url.errors.0 }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'web:student_dashboard' %}" class="btn btn-outline-mun-red">
+                                <i class="bi bi-arrow-left me-2"></i>Back to Dashboard
+                            </a>
+                            <button type="submit" class="btn btn-mun-red">
+                                <i class="bi bi-check-circle me-2"></i>Save Profile
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
