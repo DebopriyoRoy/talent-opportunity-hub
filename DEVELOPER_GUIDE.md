@@ -12,8 +12,10 @@ Welcome to the Talent Opportunity Hub development team! This document provides i
 6.  [Workflow](#workflow)
 7.  [Testing](#testing)
 8.  [Deployment](#deployment)
-9.  [Useful Resources](#useful-resources)
-10. [Contact](#contact)
+9.  [Demo Data Management](#demo-data-management)
+10. [Common Commands](#common-commands)
+11. [Useful Resources](#useful-resources)
+12. [Contact](#contact)
 
 ---
 
@@ -802,7 +804,80 @@ PORT=8002
 ```
 Use nginx or similar reverse proxy to route traffic based on domain/path.
 
-### 9. Common Commands
+### 9. Demo Data Management
+
+The project includes a custom Django management command to create demo accounts for testing and presentations.
+
+#### populate_demo_data Command
+
+**Purpose:**
+- Creates predefined admin, student, and employer accounts with known credentials
+- Safe to run multiple times - will not create duplicate accounts
+- Useful for development, testing, and demonstrations
+
+**Usage:**
+```bash
+# Create all demo accounts
+uv run python manage.py populate_demo_data
+
+# Skip specific account types
+uv run python manage.py populate_demo_data --skip-admin
+uv run python manage.py populate_demo_data --skip-student
+uv run python manage.py populate_demo_data --skip-employer
+```
+
+**Demo Accounts Created:**
+
+| Account Type | Username | Email | Password | Role | Permissions |
+|--------------|----------|-------|----------|------|-------------|
+| Administrator | `admin` | `admin@mun.ca` | `AdminDemo123!` | admin | Superuser, Staff |
+| Student | `student_demo` | `student@mun.ca` | `StudentDemo123!` | student | Regular user |
+| Employer | `employer_demo` | `employer@example.com` | `EmployerDemo123!` | employer | Regular user |
+
+**Features:**
+- **Duplicate Prevention**: Checks for existing usernames and emails before creating accounts
+- **Comprehensive Logging**: Provides detailed feedback about account creation status
+- **Flexible Options**: Command-line flags to skip specific account types
+- **Production Safe**: Safe to run in any environment without data corruption
+
+**Example Output:**
+```
+🚀 Creating demo accounts for Talent Opportunity Hub...
+✅ Created admin account: admin
+✅ Created student account: student_demo  
+✅ Created employer account: employer_demo
+✅ Created 3 demo account(s)
+
+📋 Demo Account Credentials:
+==================================================
+🔑 Administrator Account:
+   Username: admin
+   Email: admin@mun.ca
+   Password: AdminDemo123!
+   Role: Admin (superuser)
+
+🎓 Student Account:
+   Username: student_demo
+   Email: student@mun.ca
+   Password: StudentDemo123!
+   Role: Student
+
+🏢 Employer Account:
+   Username: employer_demo
+   Email: employer@example.com
+   Password: EmployerDemo123!
+   Role: Employer
+
+🌐 Login at: https://your-domain/toh/login/
+```
+
+**Best Practices:**
+- Run this command after initial database setup (`migrate`)
+- Use these accounts for development and testing only
+- Change default passwords in production environments
+- The command is idempotent - safe to run multiple times
+
+### 10. Common Commands
 
 ```bash
 # Development
@@ -836,7 +911,7 @@ uv run python manage.py collectstatic
 uv run python manage.py check --deploy
 ```
 
-### 10. Useful Resources
+### 11. Useful Resources
 
 *   **Django Documentation:** [https://docs.djangoproject.com/](https://docs.djangoproject.com/)
 *   **Bootstrap Documentation:** [https://getbootstrap.com/](https://getbootstrap.com/)
@@ -846,6 +921,6 @@ uv run python manage.py check --deploy
 *   **MyPy Documentation:** [https://mypy.readthedocs.io/](https://mypy.readthedocs.io/)
 *   **Ruff Rules:** [https://docs.astral.sh/ruff/rules/](https://docs.astral.sh/ruff/rules/)
 
-### 11. Contact
+### 12. Contact
 
 For questions or assistance, please contact open an issue on GitHub.
