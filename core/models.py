@@ -119,9 +119,9 @@ class StudentProfile(models.Model):
     # Academic information
     student_id = models.CharField(max_length=20, unique=True, blank=True, null=True)
     academic_level = models.CharField(
-        max_length=20, choices=ACADEMIC_LEVEL_CHOICES, blank=True
+        max_length=20, choices=ACADEMIC_LEVEL_CHOICES, blank=True, default=""
     )
-    department = models.CharField(max_length=30, choices=DEPARTMENT_CHOICES, blank=True)
+    department = models.CharField(max_length=30, choices=DEPARTMENT_CHOICES, blank=True, default="")
     graduation_year = models.IntegerField(blank=True, null=True)
     gpa = models.DecimalField(
         max_digits=3,
@@ -135,20 +135,56 @@ class StudentProfile(models.Model):
         help_text="GPA on a 4.0 scale",
     )
     credits_completed = models.IntegerField(default=0)
-    major = models.CharField(max_length=100, blank=True)
-    minor = models.CharField(max_length=100, blank=True)
+    major = models.CharField(max_length=100, blank=True, default="")
+    minor = models.CharField(max_length=100, blank=True, default="")
 
     # Personal information
     date_of_birth = models.DateField(blank=True, null=True)
-    phone_number = models.CharField(max_length=15, blank=True)
-    address = models.TextField(blank=True)
+    phone_number = models.CharField(max_length=15, blank=True, default="")
+    address = models.TextField(blank=True, default="")
 
     # Professional information
-    bio = models.TextField(blank=True, help_text="Brief professional summary")
-    interests = models.TextField(blank=True)
-    linkedin_url = models.URLField(blank=True)
-    github_url = models.URLField(blank=True)
-    portfolio_url = models.URLField(blank=True)
+    resume = models.FileField(upload_to="resumes/", blank=True, null=True, help_text="Upload your resume (PDF preferred)")
+    bio = models.TextField(blank=True, default="", help_text="Brief professional summary")
+    interests = models.TextField(blank=True, default="")
+    linkedin_url = models.URLField(blank=True, default="")
+    github_url = models.URLField(blank=True, default="")
+    portfolio_url = models.URLField(blank=True, default="")
+
+    # Availability and preferences
+    earliest_start_date = models.DateField(blank=True, null=True)
+    weekly_availability_hours = models.IntegerField(
+        blank=True,
+        null=True,
+        validators=[MinValueValidator(1), MaxValueValidator(80)],
+        help_text="Hours available per week"
+    )
+
+    JOB_TYPE_CHOICES = [
+        ("internship", "Internship (Co-op)"),
+        ("part-time", "Part-time"),
+        ("full-time", "Full-time"),
+        ("contract", "Contract"),
+    ]
+    preferred_job_type = models.CharField(max_length=20, choices=JOB_TYPE_CHOICES, blank=True, default="")
+
+    WORK_MODE_CHOICES = [
+        ("onsite", "On-site"),
+        ("hybrid", "Hybrid"),
+        ("remote", "Remote"),
+        ("all", "All of the Above"),
+    ]
+    preferred_work_mode = models.CharField(max_length=20, choices=WORK_MODE_CHOICES, blank=True, default="")
+
+    preferred_locations = models.TextField(blank=True, default="", help_text="Preferred work locations")
+
+    RELOCATION_CHOICES = [
+        ("yes", "Yes"),
+        ("no", "No"),
+        ("maybe", "Maybe"),
+    ]
+    open_to_relocation = models.CharField(max_length=10, choices=RELOCATION_CHOICES, blank=True, default="")
+    notice_period = models.CharField(max_length=50, blank=True, default="", help_text="e.g., 2 weeks")
 
     # Profile completeness tracking
     profile_slug = models.SlugField(max_length=150, unique=True, blank=True, null=True)
@@ -243,6 +279,45 @@ class StudentProfile(models.Model):
         return int((completed_fields / total_fields) * 100)
 
 
+class Education(models.Model):
+    """Student education credentials and academic background."""
+
+    ACADEMIC_LEVEL_CHOICES = [
+        ("diploma", "Diploma"),
+        ("undergraduate", "Undergraduate / Bachelor's"),
+        ("graduate", "Graduate / Master's"),
+        ("mba", "MBA"),
+        ("phd", "PhD"),
+        ("postdoc", "Post-Doctoral"),
+    ]
+
+    student_profile = models.ForeignKey(
+        StudentProfile, on_delete=models.CASCADE, related_name="education_records"
+    )
+    academic_level = models.CharField(max_length=20, choices=ACADEMIC_LEVEL_CHOICES)
+    degree = models.CharField(max_length=200, help_text="Degree name or program")
+    institution = models.CharField(max_length=200, default="Memorial University of Newfoundland")
+    gpa = models.CharField(max_length=20, blank=True, help_text="e.g., 3.6 / 4.0")
+    graduation_date = models.DateField(help_text="Actual or expected graduation date")
+    key_courses = models.TextField(blank=True, help_text="Important courses taken")
+    awards_scholarships = models.TextField(blank=True, help_text="Academic awards and scholarships")
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Education Record"
+        verbose_name_plural = "Education Records"
+        ordering = ["-graduation_date", "-created_at"]
+        indexes = [
+            models.Index(fields=["student_profile", "-graduation_date"]),
+            models.Index(fields=["academic_level", "-graduation_date"]),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.student_profile.user.get_full_name()} - {self.degree} ({self.get_academic_level_display()})"
+
+
 class Skill(models.Model):
     """Skill categories and types that students can have."""
 
@@ -256,7 +331,7 @@ class Skill(models.Model):
 
     name = models.CharField(max_length=100)
     category = models.CharField(max_length=20, choices=SKILL_CATEGORY_CHOICES)
-    description = models.TextField(blank=True)
+    description = models.TextField(blank=True, default="")
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -297,9 +372,9 @@ class StudentSkill(models.Model):
         default=Decimal("0.0"),
         validators=[MinValueValidator(Decimal("0.0"))],
     )
-    certification = models.CharField(max_length=200, blank=True)
+    certification = models.CharField(max_length=200, blank=True, default="")
     certification_date = models.DateField(blank=True, null=True)
-    notes = models.TextField(blank=True)
+    notes = models.TextField(blank=True, default="")
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -325,8 +400,8 @@ class Project(models.Model):
     technologies_used = models.TextField(
         help_text="Comma-separated list of technologies"
     )
-    project_url = models.URLField(blank=True)
-    github_url = models.URLField(blank=True)
+    project_url = models.URLField(blank=True, default="")
+    github_url = models.URLField(blank=True, default="")
     start_date = models.DateField()
     end_date = models.DateField(blank=True, null=True)
     is_ongoing = models.BooleanField(default=False)
@@ -357,7 +432,7 @@ class WorkExperience(models.Model):
     start_date = models.DateField()
     end_date = models.DateField(blank=True, null=True)
     is_current = models.BooleanField(default=False)
-    description = models.TextField(blank=True)
+    description = models.TextField(blank=True, default="")
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -394,7 +469,7 @@ class Achievement(models.Model):
     achievement_type = models.CharField(max_length=20, choices=ACHIEVEMENT_TYPE_CHOICES)
     date_achieved = models.DateField()
     issuing_organization = models.CharField(max_length=200)
-    certificate_url = models.URLField(blank=True)
+    certificate_url = models.URLField(blank=True, default="")
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
