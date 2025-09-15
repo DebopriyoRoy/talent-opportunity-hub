@@ -4,15 +4,19 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('core', '0003_studentprofile_earliest_start_date_and_more'),
+        ("core", "0003_studentprofile_earliest_start_date_and_more"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='studentprofile',
-            name='resume',
-            field=models.FileField(blank=True, help_text='Upload your resume (PDF preferred)', null=True, upload_to='resumes/'),
+            model_name="studentprofile",
+            name="resume",
+            field=models.FileField(
+                blank=True,
+                help_text="Upload your resume (PDF preferred)",
+                null=True,
+                upload_to="resumes/",
+            ),
         ),
     ]

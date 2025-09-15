@@ -121,7 +121,9 @@ class StudentProfile(models.Model):
     academic_level = models.CharField(
         max_length=20, choices=ACADEMIC_LEVEL_CHOICES, blank=True, default=""
     )
-    department = models.CharField(max_length=30, choices=DEPARTMENT_CHOICES, blank=True, default="")
+    department = models.CharField(
+        max_length=30, choices=DEPARTMENT_CHOICES, blank=True, default=""
+    )
     graduation_year = models.IntegerField(blank=True, null=True)
     gpa = models.DecimalField(
         max_digits=3,
@@ -144,8 +146,15 @@ class StudentProfile(models.Model):
     address = models.TextField(blank=True, default="")
 
     # Professional information
-    resume = models.FileField(upload_to="resumes/", blank=True, null=True, help_text="Upload your resume (PDF preferred)")
-    bio = models.TextField(blank=True, default="", help_text="Brief professional summary")
+    resume = models.FileField(
+        upload_to="resumes/",
+        blank=True,
+        null=True,
+        help_text="Upload your resume (PDF preferred)",
+    )
+    bio = models.TextField(
+        blank=True, default="", help_text="Brief professional summary"
+    )
     interests = models.TextField(blank=True, default="")
     linkedin_url = models.URLField(blank=True, default="")
     github_url = models.URLField(blank=True, default="")
@@ -157,7 +166,7 @@ class StudentProfile(models.Model):
         blank=True,
         null=True,
         validators=[MinValueValidator(1), MaxValueValidator(80)],
-        help_text="Hours available per week"
+        help_text="Hours available per week",
     )
 
     JOB_TYPE_CHOICES = [
@@ -166,7 +175,9 @@ class StudentProfile(models.Model):
         ("full-time", "Full-time"),
         ("contract", "Contract"),
     ]
-    preferred_job_type = models.CharField(max_length=20, choices=JOB_TYPE_CHOICES, blank=True, default="")
+    preferred_job_type = models.CharField(
+        max_length=20, choices=JOB_TYPE_CHOICES, blank=True, default=""
+    )
 
     WORK_MODE_CHOICES = [
         ("onsite", "On-site"),
@@ -174,17 +185,25 @@ class StudentProfile(models.Model):
         ("remote", "Remote"),
         ("all", "All of the Above"),
     ]
-    preferred_work_mode = models.CharField(max_length=20, choices=WORK_MODE_CHOICES, blank=True, default="")
+    preferred_work_mode = models.CharField(
+        max_length=20, choices=WORK_MODE_CHOICES, blank=True, default=""
+    )
 
-    preferred_locations = models.TextField(blank=True, default="", help_text="Preferred work locations")
+    preferred_locations = models.TextField(
+        blank=True, default="", help_text="Preferred work locations"
+    )
 
     RELOCATION_CHOICES = [
         ("yes", "Yes"),
         ("no", "No"),
         ("maybe", "Maybe"),
     ]
-    open_to_relocation = models.CharField(max_length=10, choices=RELOCATION_CHOICES, blank=True, default="")
-    notice_period = models.CharField(max_length=50, blank=True, default="", help_text="e.g., 2 weeks")
+    open_to_relocation = models.CharField(
+        max_length=10, choices=RELOCATION_CHOICES, blank=True, default=""
+    )
+    notice_period = models.CharField(
+        max_length=50, blank=True, default="", help_text="e.g., 2 weeks"
+    )
 
     # Profile completeness tracking
     profile_slug = models.SlugField(max_length=150, unique=True, blank=True, null=True)
@@ -296,11 +315,15 @@ class Education(models.Model):
     )
     academic_level = models.CharField(max_length=20, choices=ACADEMIC_LEVEL_CHOICES)
     degree = models.CharField(max_length=200, help_text="Degree name or program")
-    institution = models.CharField(max_length=200, default="Memorial University of Newfoundland")
+    institution = models.CharField(
+        max_length=200, default="Memorial University of Newfoundland"
+    )
     gpa = models.CharField(max_length=20, blank=True, help_text="e.g., 3.6 / 4.0")
     graduation_date = models.DateField(help_text="Actual or expected graduation date")
     key_courses = models.TextField(blank=True, help_text="Important courses taken")
-    awards_scholarships = models.TextField(blank=True, help_text="Academic awards and scholarships")
+    awards_scholarships = models.TextField(
+        blank=True, help_text="Academic awards and scholarships"
+    )
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

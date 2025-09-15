@@ -28,7 +28,8 @@ from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
 
-from core.models import EmailVerificationToken, StudentProfile, User as AuthUser
+from core.models import EmailVerificationToken, StudentProfile
+from core.models import User as AuthUser
 from utils.email_service import EmailService
 
 from .forms import (
@@ -197,6 +198,7 @@ class RegisterLoginView(LoginView):
         # For students, check if profile is complete
         if role == "student":
             from typing import cast
+
             auth_user = cast(AuthUser, user)  # Safe since @login_required
             try:
                 profile = auth_user.student_profile
@@ -436,11 +438,16 @@ def student_profile_setup(request: HttpRequest) -> HttpResponse:
     """Multi-step student profile setup after registration."""
     import json
     from datetime import date
-    from decimal import Decimal, InvalidOperation
 
     from django.utils import timezone
 
-    from core.models import Achievement, Education, Project, Skill, StudentSkill, WorkExperience
+    from core.models import (
+        Achievement,
+        Education,
+        Project,
+        Skill,
+        StudentSkill,
+    )
 
     # Only students can access this
     if getattr(request.user, "role", None) != "student":
@@ -448,6 +455,7 @@ def student_profile_setup(request: HttpRequest) -> HttpResponse:
 
     # Get or create student profile
     from typing import cast
+
     user = cast(AuthUser, request.user)  # Safe since @login_required
     try:
         student_profile = StudentProfile.objects.get(user=user)
@@ -510,8 +518,8 @@ def student_profile_setup(request: HttpRequest) -> HttpResponse:
         student_profile.github_url = data.get("portfolio", "")
 
         # Handle resume file upload
-        if 'resume' in request.FILES:
-            student_profile.resume = request.FILES['resume']
+        if "resume" in request.FILES:
+            student_profile.resume = request.FILES["resume"]
 
         # Helper function for processing arrays
         def _ensure_list(value):
@@ -545,29 +553,44 @@ def student_profile_setup(request: HttpRequest) -> HttpResponse:
 
         # Create education records
         education_count = max(
-            len(education_levels), len(education_degrees), len(education_institutions),
-            len(education_gpas), len(education_grad_dates), len(education_courses), len(education_awards)
+            len(education_levels),
+            len(education_degrees),
+            len(education_institutions),
+            len(education_gpas),
+            len(education_grad_dates),
+            len(education_courses),
+            len(education_awards),
         )
 
         for i in range(education_count):
-            level = str(education_levels[i] if i < len(education_levels) else '').strip()
-            degree = str(education_degrees[i] if i < len(education_degrees) else '').strip()
+            level = str(
+                education_levels[i] if i < len(education_levels) else ""
+            ).strip()
+            degree = str(
+                education_degrees[i] if i < len(education_degrees) else ""
+            ).strip()
 
             if not level or not degree:
                 continue
 
-            institution = education_institutions[i] if i < len(education_institutions) else 'Memorial University of Newfoundland'
-            gpa = education_gpas[i] if i < len(education_gpas) else ''
-            courses = education_courses[i] if i < len(education_courses) else ''
-            awards = education_awards[i] if i < len(education_awards) else ''
+            institution = (
+                education_institutions[i]
+                if i < len(education_institutions)
+                else "Memorial University of Newfoundland"
+            )
+            gpa = education_gpas[i] if i < len(education_gpas) else ""
+            courses = education_courses[i] if i < len(education_courses) else ""
+            awards = education_awards[i] if i < len(education_awards) else ""
 
             # Parse graduation date
             graduation_date = None
             try:
-                grad_date_str = education_grad_dates[i] if i < len(education_grad_dates) else ''
+                grad_date_str = (
+                    education_grad_dates[i] if i < len(education_grad_dates) else ""
+                )
                 if grad_date_str:
                     # Format: YYYY-MM
-                    year, month = grad_date_str.split('-')
+                    year, month = grad_date_str.split("-")
                     graduation_date = date(int(year), int(month), 1)
             except (ValueError, TypeError, IndexError):
                 graduation_date = date.today()
@@ -581,7 +604,7 @@ def student_profile_setup(request: HttpRequest) -> HttpResponse:
                     gpa=str(gpa)[:20],
                     graduation_date=graduation_date,
                     key_courses=str(courses),
-                    awards_scholarships=str(awards)
+                    awards_scholarships=str(awards),
                 )
 
                 # Update student profile with latest education info
@@ -734,25 +757,25 @@ def student_profile_setup(request: HttpRequest) -> HttpResponse:
         # Process availability preferences
         from django.utils.dateparse import parse_date
 
-        start_date_str = data.get('startDate', '').strip()
+        start_date_str = data.get("startDate", "").strip()
         if start_date_str:
             try:
                 student_profile.earliest_start_date = parse_date(start_date_str)
             except (ValueError, TypeError):
                 student_profile.earliest_start_date = None
 
-        availability_hours = data.get('availability', '').strip()
+        availability_hours = data.get("availability", "").strip()
         if availability_hours:
             try:
                 student_profile.weekly_availability_hours = int(availability_hours)
             except (ValueError, TypeError):
                 student_profile.weekly_availability_hours = None
 
-        student_profile.preferred_job_type = data.get('jobType', '').strip()
-        student_profile.preferred_work_mode = data.get('workMode', '').strip()
-        student_profile.preferred_locations = data.get('locations', '').strip()
-        student_profile.open_to_relocation = data.get('relocate', '').strip()
-        student_profile.notice_period = data.get('notice', '').strip()
+        student_profile.preferred_job_type = data.get("jobType", "").strip()
+        student_profile.preferred_work_mode = data.get("workMode", "").strip()
+        student_profile.preferred_locations = data.get("locations", "").strip()
+        student_profile.open_to_relocation = data.get("relocate", "").strip()
+        student_profile.notice_period = data.get("notice", "").strip()
 
         # Mark profile as completed and save completion date
         student_profile.profile_completed = True
