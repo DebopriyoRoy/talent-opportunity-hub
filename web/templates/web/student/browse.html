@@ -1,0 +1,223 @@
+{% extends "web/base.html" %}
+
+{% block title %}Browse Students - Talent Opportunity Hub{% endblock %}
+
+{% block extra_css %}
+<style>
+.link-hover:hover {
+    text-decoration: underline !important;
+    color: var(--mun-red) !important;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="text-mun-navy mb-0">
+                        <i class="bi bi-people-fill me-2"></i>Browse Students
+                    </h2>
+                    <p class="text-muted mb-0">Discover talented students at Memorial University</p>
+                </div>
+                <div>
+                    <span class="badge bg-mun-red fs-6">{{ total_profiles }} Students</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Search/Filter Sidebar -->
+        <div class="col-lg-3">
+            <div class="card shadow sticky-top" style="top: 2rem;">
+                <div class="card-header bg-mun-light-gold text-mun-navy">
+                    <h6 class="mb-0">
+                        <i class="bi bi-funnel me-2"></i>Search & Filter
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <form method="get" class="needs-validation" novalidate>
+                        <div class="mb-3">
+                            {{ search_form.search.label_tag }}
+                            {{ search_form.search }}
+                        </div>
+                        
+                        <div class="mb-3">
+                            {{ search_form.department.label_tag }}
+                            {{ search_form.department }}
+                        </div>
+                        
+                        <div class="mb-3">
+                            {{ search_form.academic_level.label_tag }}
+                            {{ search_form.academic_level }}
+                        </div>
+                        
+                        <div class="mb-3">
+                            {{ search_form.skill_category.label_tag }}
+                            {{ search_form.skill_category }}
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-mun-red">
+                                <i class="bi bi-search me-2"></i>Search
+                            </button>
+                            <a href="{% url 'web:student_browse' %}" class="btn btn-outline-mun-red">
+                                <i class="bi bi-arrow-clockwise me-2"></i>Clear Filters
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Student Results -->
+        <div class="col-lg-9">
+            {% if page_obj %}
+                <div class="row">
+                    {% for student_profile in page_obj %}
+                        <div class="col-md-6 col-xl-4 mb-4">
+                            <div class="card h-100 shadow-sm border-0">
+                                <div class="card-body p-3">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <h6 class="card-title mb-0">
+                                            <a href="{% url 'web:student_profile_public' profile_slug=student_profile.profile_slug %}"
+                                               class="text-decoration-none text-mun-navy link-hover">
+                                                {{ student_profile.user.get_full_name }}
+                                            </a>
+                                        </h6>
+                                        <span class="badge bg-{% if student_profile.get_completion_percentage >= 80 %}success{% elif student_profile.get_completion_percentage >= 50 %}warning{% else %}danger{% endif %} rounded-pill small">
+                                            {{ student_profile.get_completion_percentage }}%
+                                        </span>
+                                    </div>
+                                    
+                                    <div class="text-muted small mb-2">
+                                        {% if student_profile.academic_level %}
+                                            <i class="bi bi-mortarboard me-1"></i>
+                                            {{ student_profile.get_academic_level_display }}
+                                        {% endif %}
+                                        {% if student_profile.department %}
+                                            <br><i class="bi bi-building me-1"></i>
+                                            {{ student_profile.get_department_display }}
+                                        {% endif %}
+                                        {% if student_profile.graduation_year %}
+                                            <br><i class="bi bi-calendar me-1"></i>
+                                            Graduating {{ student_profile.graduation_year }}
+                                        {% endif %}
+                                    </div>
+
+                                    {% if student_profile.bio %}
+                                        <p class="card-text small text-muted">
+                                            {{ student_profile.bio|truncatewords:15 }}
+                                        </p>
+                                    {% endif %}
+
+                                    <!-- Skills Preview -->
+                                    {% if student_profile.skills.all %}
+                                        <div class="mb-2">
+                                            {% for skill in student_profile.skills.all|slice:":3" %}
+                                                <span class="badge bg-mun-light-gold text-mun-navy me-1 mb-1 small">
+                                                    {{ skill.skill.name|title }}
+                                                </span>
+                                            {% endfor %}
+                                            {% if student_profile.skills.count > 3 %}
+                                                <span class="badge bg-mun-grey text-white small">
+                                                    +{{ student_profile.skills.count|add:"-3" }} more
+                                                </span>
+                                            {% endif %}
+                                        </div>
+                                    {% endif %}
+
+                                    <!-- Contact Info -->
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <div class="d-flex gap-1">
+                                            {% if student_profile.linkedin_url %}
+                                                <a href="{{ student_profile.linkedin_url }}" target="_blank"
+                                                   class="btn btn-outline-primary btn-sm" title="LinkedIn">
+                                                    <i class="bi bi-linkedin"></i>
+                                                </a>
+                                            {% endif %}
+                                            {% if student_profile.github_url %}
+                                                <a href="{{ student_profile.github_url }}" target="_blank"
+                                                   class="btn btn-outline-dark btn-sm" title="GitHub">
+                                                    <i class="bi bi-github"></i>
+                                                </a>
+                                            {% endif %}
+                                            {% if student_profile.portfolio_url %}
+                                                <a href="{{ student_profile.portfolio_url }}" target="_blank"
+                                                   class="btn btn-outline-info btn-sm" title="Portfolio">
+                                                    <i class="bi bi-globe"></i>
+                                                </a>
+                                            {% endif %}
+                                        </div>
+                                        <a href="mailto:{{ student_profile.user.email }}"
+                                           class="btn btn-mun-red btn-sm" title="Contact">
+                                            <i class="bi bi-envelope"></i>
+                                        </a>
+                                    </div>
+
+                                    <!-- View Profile Button -->
+                                    <div class="d-grid">
+                                        <a href="{% url 'web:student_profile_public' profile_slug=student_profile.profile_slug %}"
+                                           class="btn btn-outline-mun-red btn-sm">
+                                            <i class="bi bi-person-circle me-1"></i>View Profile
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Pagination -->
+                {% if page_obj.has_other_pages %}
+                    <div class="d-flex justify-content-center mt-4">
+                        <nav aria-label="Student profiles pagination">
+                            <ul class="pagination">
+                                {% if page_obj.has_previous %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ page_obj.previous_page_number }}">
+                                            <i class="bi bi-chevron-left"></i>
+                                        </a>
+                                    </li>
+                                {% endif %}
+
+                                {% for num in page_obj.paginator.page_range %}
+                                    {% if page_obj.number == num %}
+                                        <li class="page-item active">
+                                            <span class="page-link">{{ num }}</span>
+                                        </li>
+                                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ num }}">{{ num }}</a>
+                                        </li>
+                                    {% endif %}
+                                {% endfor %}
+
+                                {% if page_obj.has_next %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ page_obj.next_page_number }}">
+                                            <i class="bi bi-chevron-right"></i>
+                                        </a>
+                                    </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                    </div>
+                {% endif %}
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-search text-mun-grey" style="font-size: 3rem;"></i>
+                    <h4 class="text-mun-grey mt-3">No students found</h4>
+                    <p class="text-muted">Try adjusting your search filters or browse all students.</p>
+                    <a href="{% url 'web:student_browse' %}" class="btn btn-mun-red">
+                        <i class="bi bi-arrow-clockwise me-2"></i>Clear Filters
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

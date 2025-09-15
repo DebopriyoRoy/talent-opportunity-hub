@@ -16,6 +16,7 @@ Including another URLconf
 """
 
 from django.conf import settings
+from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import URLPattern, URLResolver, include, path
 
@@ -88,3 +89,7 @@ if hasattr(settings, "URL_PREFIX") and settings.URL_PREFIX:
     ]
 else:
     urlpatterns = base_urlpatterns
+
+# Serve media files during development
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

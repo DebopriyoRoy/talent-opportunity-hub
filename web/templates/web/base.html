@@ -255,6 +255,11 @@
                         {% endif %}
                     </li>
                     <li class="nav-item">
+                        <a class="nav-link fw-light text-white-50" href="{% url 'web:student_browse' %}">
+                            <i class="bi bi-people me-1"></i>Browse Students
+                        </a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link fw-light text-white-50" href="#">About</a>
                     </li>
                     <li class="nav-item">
@@ -266,13 +271,39 @@
 
                     {% if request.user.is_authenticated %}
                     <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle fw-light text-white-50 d-flex align-items-center" href="#" id="accountDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <a class="nav-link dropdown-toggle fw-light text-white-50 d-flex align-items-center" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                             <i class="bi bi-person-circle me-1"></i>
                             {% if request.user.first_name %}{{ request.user.first_name }}{% else %}Account{% endif %}
                         </a>
-                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="accountDropdown">
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
+                            {% if request.user.role == 'student' %}
+                                {% if request.user.student_profile and request.user.student_profile.profile_slug %}
+                                    <li>
+                                        <a class="dropdown-item" href="{% url 'web:student_profile_public' profile_slug=request.user.student_profile.profile_slug %}">
+                                            <i class="bi bi-eye me-2"></i>View Profile
+                                        </a>
+                                    </li>
+                                {% endif %}
+                                <li>
+                                    <a class="dropdown-item" href="{% url 'web:student_profile_edit' %}">
+                                        <i class="bi bi-pencil-square me-2"></i>Edit Profile
+                                    </a>
+                                </li>
+                            {% endif %}
                             <li>
-                                <a class="dropdown-item" href="{% url 'web_password_change' %}"><i class="bi bi-key me-2"></i>Change Password</a>
+                                {% if request.user.is_staff or request.user.role == 'admin' %}
+                                    <a class="dropdown-item" href="{% url 'admin:index' %}">
+                                        <i class="bi bi-speedometer2 me-2"></i>Admin Dashboard
+                                    </a>
+                                {% elif request.user.role == 'employer' %}
+                                    <a class="dropdown-item" href="{% url 'web:employer_dashboard' %}">
+                                        <i class="bi bi-speedometer2 me-2"></i>Employer Dashboard
+                                    </a>
+                                {% else %}
+                                    <a class="dropdown-item" href="{% url 'web:student_dashboard' %}">
+                                        <i class="bi bi-speedometer2 me-2"></i>Student Dashboard
+                                    </a>
+                                {% endif %}
                             </li>
                             <li><hr class="dropdown-divider"></li>
                             <li>

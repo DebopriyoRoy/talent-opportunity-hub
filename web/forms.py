@@ -15,6 +15,15 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.db.models import Q
 
+from core.models import (
+    Achievement,
+    Project,
+    Skill,
+    StudentProfile,
+    StudentSkill,
+    WorkExperience,
+)
+
 User = get_user_model()
 
 
@@ -189,3 +198,252 @@ class StudentPasswordChangeForm(PasswordChangeForm):
             widget.attrs["class"] = (existing + " form-control pe-5").strip()
             for k, v in extra.items():
                 widget.attrs.setdefault(k, v)
+
+
+# Student Profile Forms
+
+
+class StudentProfileForm(forms.ModelForm):
+    """Form for editing student profile information."""
+
+    class Meta:
+        model = StudentProfile
+        fields = [
+            "student_id",
+            "academic_level",
+            "department",
+            "graduation_year",
+            "gpa",
+            "credits_completed",
+            "major",
+            "minor",
+            "date_of_birth",
+            "phone_number",
+            "address",
+            "bio",
+            "interests",
+            "linkedin_url",
+            "github_url",
+            "portfolio_url",
+        ]
+        widgets = {
+            "student_id": forms.TextInput(
+                attrs={"class": "form-control", "placeholder": "e.g., 2024123456"}
+            ),
+            "academic_level": forms.Select(attrs={"class": "form-select"}),
+            "department": forms.Select(attrs={"class": "form-select"}),
+            "graduation_year": forms.NumberInput(
+                attrs={"class": "form-control", "min": "2020", "max": "2035"}
+            ),
+            "gpa": forms.NumberInput(
+                attrs={"class": "form-control", "step": "0.01", "min": "0", "max": "4"}
+            ),
+            "credits_completed": forms.NumberInput(
+                attrs={"class": "form-control", "min": "0"}
+            ),
+            "major": forms.TextInput(attrs={"class": "form-control"}),
+            "minor": forms.TextInput(attrs={"class": "form-control"}),
+            "date_of_birth": forms.DateInput(
+                attrs={"class": "form-control", "type": "date"}
+            ),
+            "phone_number": forms.TextInput(
+                attrs={"class": "form-control", "placeholder": "+1 709 555 1234"}
+            ),
+            "address": forms.Textarea(attrs={"class": "form-control", "rows": 3}),
+            "bio": forms.Textarea(
+                attrs={
+                    "class": "form-control",
+                    "rows": 4,
+                    "placeholder": "Brief professional summary...",
+                }
+            ),
+            "interests": forms.Textarea(
+                attrs={
+                    "class": "form-control",
+                    "rows": 3,
+                    "placeholder": "Your interests and hobbies...",
+                }
+            ),
+            "linkedin_url": forms.URLInput(
+                attrs={
+                    "class": "form-control",
+                    "placeholder": "https://linkedin.com/in/username",
+                }
+            ),
+            "github_url": forms.URLInput(
+                attrs={
+                    "class": "form-control",
+                    "placeholder": "https://github.com/username",
+                }
+            ),
+            "portfolio_url": forms.URLInput(
+                attrs={
+                    "class": "form-control",
+                    "placeholder": "https://your-portfolio.com",
+                }
+            ),
+        }
+
+
+class StudentSkillForm(forms.ModelForm):
+    """Form for adding/editing student skills."""
+
+    class Meta:
+        model = StudentSkill
+        fields = [
+            "skill",
+            "proficiency_level",
+            "years_of_experience",
+            "certification",
+            "certification_date",
+            "notes",
+        ]
+        widgets = {
+            "skill": forms.Select(attrs={"class": "form-select"}),
+            "proficiency_level": forms.Select(attrs={"class": "form-select"}),
+            "years_of_experience": forms.NumberInput(
+                attrs={"class": "form-control", "step": "0.1", "min": "0"}
+            ),
+            "certification": forms.TextInput(attrs={"class": "form-control"}),
+            "certification_date": forms.DateInput(
+                attrs={"class": "form-control", "type": "date"}
+            ),
+            "notes": forms.Textarea(attrs={"class": "form-control", "rows": 2}),
+        }
+
+
+class ProjectForm(forms.ModelForm):
+    """Form for adding/editing student projects."""
+
+    class Meta:
+        model = Project
+        fields = [
+            "title",
+            "description",
+            "technologies_used",
+            "project_url",
+            "github_url",
+            "start_date",
+            "end_date",
+            "is_ongoing",
+            "team_size",
+            "role_in_project",
+        ]
+        widgets = {
+            "title": forms.TextInput(attrs={"class": "form-control"}),
+            "description": forms.Textarea(attrs={"class": "form-control", "rows": 4}),
+            "technologies_used": forms.TextInput(
+                attrs={
+                    "class": "form-control",
+                    "placeholder": "Python, Django, React, etc.",
+                }
+            ),
+            "project_url": forms.URLInput(attrs={"class": "form-control"}),
+            "github_url": forms.URLInput(attrs={"class": "form-control"}),
+            "start_date": forms.DateInput(
+                attrs={"class": "form-control", "type": "date"}
+            ),
+            "end_date": forms.DateInput(
+                attrs={"class": "form-control", "type": "date"}
+            ),
+            "is_ongoing": forms.CheckboxInput(attrs={"class": "form-check-input"}),
+            "team_size": forms.NumberInput(attrs={"class": "form-control", "min": "1"}),
+            "role_in_project": forms.TextInput(attrs={"class": "form-control"}),
+        }
+
+
+class WorkExperienceForm(forms.ModelForm):
+    """Form for adding/editing work experience."""
+
+    class Meta:
+        model = WorkExperience
+        fields = [
+            "organization",
+            "position",
+            "start_date",
+            "end_date",
+            "is_current",
+            "description",
+        ]
+        widgets = {
+            "organization": forms.TextInput(attrs={"class": "form-control"}),
+            "position": forms.TextInput(attrs={"class": "form-control"}),
+            "start_date": forms.DateInput(
+                attrs={"class": "form-control", "type": "date"}
+            ),
+            "end_date": forms.DateInput(
+                attrs={"class": "form-control", "type": "date"}
+            ),
+            "is_current": forms.CheckboxInput(attrs={"class": "form-check-input"}),
+            "description": forms.Textarea(attrs={"class": "form-control", "rows": 4}),
+        }
+
+
+class AchievementForm(forms.ModelForm):
+    """Form for adding/editing achievements."""
+
+    class Meta:
+        model = Achievement
+        fields = [
+            "title",
+            "description",
+            "achievement_type",
+            "date_achieved",
+            "issuing_organization",
+            "certificate_url",
+        ]
+        widgets = {
+            "title": forms.TextInput(attrs={"class": "form-control"}),
+            "description": forms.Textarea(attrs={"class": "form-control", "rows": 4}),
+            "achievement_type": forms.Select(attrs={"class": "form-select"}),
+            "date_achieved": forms.DateInput(
+                attrs={"class": "form-control", "type": "date"}
+            ),
+            "issuing_organization": forms.TextInput(attrs={"class": "form-control"}),
+            "certificate_url": forms.URLInput(attrs={"class": "form-control"}),
+        }
+
+
+class StudentSearchForm(forms.Form):
+    """Form for searching and filtering students."""
+
+    search = forms.CharField(
+        required=False,
+        widget=forms.TextInput(
+            attrs={
+                "class": "form-control",
+                "placeholder": "Search by name, email, or student ID...",
+            }
+        ),
+    )
+
+    department = forms.ChoiceField(
+        required=False,
+        choices=[("", "All Departments")] + StudentProfile.DEPARTMENT_CHOICES,
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )
+
+    academic_level = forms.ChoiceField(
+        required=False,
+        choices=[("", "All Levels")] + StudentProfile.ACADEMIC_LEVEL_CHOICES,
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )
+
+    skill_category = forms.ChoiceField(
+        required=False,
+        choices=[("", "All Skills")] + Skill.SKILL_CATEGORY_CHOICES,
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )
+
+
+class SkillCreationForm(forms.ModelForm):
+    """Form for creating new skills (admin use)."""
+
+    class Meta:
+        model = Skill
+        fields = ["name", "category", "description"]
+        widgets = {
+            "name": forms.TextInput(attrs={"class": "form-control"}),
+            "category": forms.Select(attrs={"class": "form-select"}),
+            "description": forms.Textarea(attrs={"class": "form-control", "rows": 3}),
+        }
