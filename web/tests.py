@@ -180,7 +180,6 @@ class StudentProfileSetupViewTests(TestCase):
             "city": "St. John's",
             "linkedin": "",
             "portfolio": "",
-
             # Education (at least one required)
             "educationLevel[]": ["undergraduate"],
             "educationDegree[]": ["Computer Science"],
@@ -189,11 +188,9 @@ class StudentProfileSetupViewTests(TestCase):
             "educationGradDate[]": ["2024-05"],
             "educationCourses[]": [""],
             "educationAwards[]": [""],
-
             # Skills (can be empty)
             "skills": "[]",
             "skillLevels": "[]",
-
             # Projects (can be empty)
             "projectTitle[]": [],
             "projectDesc[]": [],
@@ -202,10 +199,8 @@ class StudentProfileSetupViewTests(TestCase):
             "projectRole[]": [],
             "projectStart[]": [],
             "projectEnd[]": [],
-
             # Experience (can be empty)
             "awards[]": [],
-
             # Availability
             "startDate": "",
             "availability": "",
@@ -213,7 +208,7 @@ class StudentProfileSetupViewTests(TestCase):
             "workMode": "",
             "locations": "",
             "relocate": "",
-            "notice": ""
+            "notice": "",
         }
 
         response = self.client.post(
@@ -231,7 +226,9 @@ class StudentProfileSetupViewTests(TestCase):
 
         # Should show success message
         messages = list(get_messages(response.wsgi_request))
-        self.assertTrue(any("Profile completed successfully" in str(m) for m in messages))
+        self.assertTrue(
+            any("Profile completed successfully" in str(m) for m in messages)
+        )
 
     def test_profile_setup_post_invalid(self) -> None:
         """Test POST with minimal data (missing required personal info)."""
@@ -531,7 +528,6 @@ class StudentDashboardIntegrationTests(TestCase):
         self.assertEqual(response.status_code, 200)
 
         profile = StudentProfile.objects.get(user=self.student_user)
-        initial_completion = profile.get_completion_percentage()
 
         # Should show "Complete Profile" button since completion is low
         self.assertContains(response, "Complete Profile")
@@ -547,7 +543,6 @@ class StudentDashboardIntegrationTests(TestCase):
             "city": "St. John's",
             "linkedin": "",
             "portfolio": "",
-
             # Education (at least one required)
             "educationLevel[]": ["undergraduate"],
             "educationDegree[]": ["Computer Science"],
@@ -556,7 +551,6 @@ class StudentDashboardIntegrationTests(TestCase):
             "educationGradDate[]": ["2024-05"],
             "educationCourses[]": [""],
             "educationAwards[]": [""],
-
             # Minimal other data
             "skills": "[]",
             "skillLevels": "[]",
@@ -568,7 +562,7 @@ class StudentDashboardIntegrationTests(TestCase):
             "workMode": "",
             "locations": "",
             "relocate": "",
-            "notice": ""
+            "notice": "",
         }
 
         response = self.client.post(
@@ -1088,7 +1082,6 @@ class StudentProfileIntegrationTests(TestCase):
             "city": "St. John's",
             "linkedin": "https://linkedin.com/in/teststudent",
             "portfolio": "https://github.com/teststudent",
-
             # Education (at least one required)
             "educationLevel[]": ["undergraduate"],
             "educationDegree[]": ["Computer Science"],
@@ -1097,11 +1090,9 @@ class StudentProfileIntegrationTests(TestCase):
             "educationGradDate[]": ["2024-05"],
             "educationCourses[]": [""],
             "educationAwards[]": [""],
-
             # Skills (can include some)
             "skills": '["Python", "JavaScript", "React"]',
             "skillLevels": "[4, 3, 3]",
-
             # Projects (can be empty)
             "projectTitle[]": [],
             "projectDesc[]": [],
@@ -1110,10 +1101,8 @@ class StudentProfileIntegrationTests(TestCase):
             "projectRole[]": [],
             "projectStart[]": [],
             "projectEnd[]": [],
-
             # Experience (can be empty)
             "awards[]": [],
-
             # Availability
             "startDate": "",
             "availability": "",
@@ -1121,7 +1110,7 @@ class StudentProfileIntegrationTests(TestCase):
             "workMode": "",
             "locations": "",
             "relocate": "",
-            "notice": ""
+            "notice": "",
         }
 
         response = self.client.post(
